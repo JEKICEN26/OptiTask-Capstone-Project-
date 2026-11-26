@@ -35,6 +35,18 @@ All data in `prisma/seed.ts` is synthetic.
 **Ringkasan (ID):** repo ini bebas dari identitas, data, dan aset instansi mana pun.
 Seluruh data demo adalah data sintetis.
 
+## Kebijakan Data
+
+Seluruh data yang tampil di aplikasi, dokumentasi, dan tangkapan layar adalah data sintetis.
+
+1. Data demo hanya berasal dari `prisma/seed.ts`. Tidak ada `INSERT` manual dari data instansi.
+2. Nama orang bersifat fiktif dan jelas fiktif — tidak memakai nama kolega nyata.
+3. Nama divisi generik: IT Infrastructure, Application Development, IT Governance,
+   IT Security, Service Desk.
+4. Alamat e-mail hanya memakai domain `@example.com`; tidak ada nomor telepon.
+5. Lampiran atau dokumen di dalam aplikasi juga sintetis.
+6. Data produksi tidak pernah disalin ke repo, termasuk hanya untuk keperluan pengujian.
+
 ## Konvensi Penamaan
 
 | Elemen | Nilai |
