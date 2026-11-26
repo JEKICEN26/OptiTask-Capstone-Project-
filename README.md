@@ -1,0 +1,103 @@
+# OptiTask
+
+Sistem manajemen penugasan dan pelacakan aktivitas berbasis web untuk fungsi IT —
+pencatatan *assignment* berjenjang, sub-aktivitas berurutan otomatis, dan visualisasi
+timeline progres dalam satu platform terpusat.
+
+> **Status:** pra-pengembangan (Gate 0). Belum ada kode aplikasi. Lihat `docs/glossary.md`
+> untuk istilah dan `docs/haki/checklist-haki.md` untuk persiapan pendaftaran hak cipta.
+
+## Konteks Akademik
+
+OptiTask dikembangkan sebagai karya orisinal untuk mata kuliah **Capstone Project** dan
+didaftarkan sebagai **program komputer** (hak cipta) melalui Sentra KI kampus.
+
+Nama **OptiTask** digunakan di sini sebagai *judul kerja akademik*. Proyek ini **tidak
+berafiliasi dengan, tidak diturunkan dari, dan tidak didukung oleh** produk lain yang
+menggunakan nama serupa. Seluruh kode, skema database, dan dokumen ditulis dari nol.
+
+## Clean-Room Statement
+
+This repository is an independent academic work. It contains no proprietary code, data,
+or assets from any employer or client.
+
+Prohibited in this repository, its commit history, its documentation, its screenshots, and
+any AI prompt used to build it:
+
+- employer / client names, logos, or visual identity
+- tenant IDs, intranet or SharePoint URLs, internal hostnames
+- real staff names, e-mails, or phone numbers
+- internal code prefixes (e.g. `ICT-ASG-…`) or internal terminology
+- copies of production data of any kind
+
+All data in `prisma/seed.ts` is synthetic.
+
+**Ringkasan (ID):** repo ini bebas dari identitas, data, dan aset instansi mana pun.
+Seluruh data demo adalah data sintetis.
+
+## Konvensi Penamaan
+
+| Elemen | Nilai |
+|---|---|
+| Nama produk | OptiTask |
+| Repo / folder | `optitask` |
+| Package (`package.json`) | `optitask` |
+| Database MySQL | `optitask` |
+| Service Docker Compose | `optitask-db`, `optitask-app` |
+| Kode assignment | `ASG-00001` (5 digit, sequence global) |
+| Kode activity | `ACT-00001` (5 digit, sequence global) |
+| Primary key | auto-increment / `cuid()` — **terpisah** dari kode bisnis |
+
+Kode bisnis (`ASG-…`, `ACT-…`) adalah kolom `UNIQUE` tersendiri, bukan primary key.
+Alasannya: format kode bisa berubah, primary key tidak boleh ikut berubah.
+
+## Rencana Tech Stack
+
+| Lapisan | Teknologi |
+|---|---|
+| Frontend + Backend | Next.js (App Router, TypeScript, Tailwind CSS) |
+| ORM | Prisma |
+| Database | MySQL |
+| Validasi | Zod |
+| Autentikasi | Auth.js / JWT + RBAC (Admin, Manager, PIC) |
+| Version control | Git + GitHub |
+
+## Struktur Repo (rencana)
+
+```
+optitask/
+├── docs/
+│   ├── glossary.md          # istilah final, konvensi ID, daftar status
+│   ├── erd.md               # ERD + kamus data (Gate 2)
+│   ├── api-contract.md      # kontrak API (Gate 2)
+│   ├── kpi.md               # definisi KPI + rumus (Gate 3)
+│   ├── testing/             # test plan, test case, UAT (Gate 5)
+│   ├── manual/              # user manual + screenshot
+│   └── haki/                # berkas pendaftaran hak cipta
+├── prisma/                  # schema.prisma + seed.ts (Sprint 0)
+├── src/                     # aplikasi Next.js (Sprint 1+)
+└── README.md
+```
+
+## Menjalankan Proyek
+
+Belum tersedia — aplikasi dibangun pada Sprint 0 setelah gate pra-pengembangan lulus.
+
+Saat inisialisasi Next.js, scaffold di direktori sementara lalu gabungkan, agar `docs/`
+tidak dianggap konflik oleh `create-next-app`:
+
+```bash
+npx create-next-app@latest ../optitask-scaffold --ts --tailwind --app --eslint
+# pindahkan isi scaffold ke root repo ini, pertahankan folder docs/
+```
+
+## Indeks Dokumentasi
+
+- [`docs/glossary.md`](docs/glossary.md) — istilah final, konvensi ID, daftar status
+- [`docs/haki/checklist-haki.md`](docs/haki/checklist-haki.md) — berkas pendaftaran hak cipta
+
+## Lisensi
+
+Belum ditetapkan. Kandidat: MIT (permisif, cocok untuk karya akademik yang dipublikasikan)
+atau *All rights reserved* bila ingin mempertahankan kontrol penuh sebelum pendaftaran hak
+cipta selesai.
