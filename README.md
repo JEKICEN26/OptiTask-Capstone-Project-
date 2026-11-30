@@ -109,6 +109,8 @@ npx create-next-app@latest ../optitask-scaffold --ts --tailwind --app --eslint
 - [`docs/interview-guide.md`](docs/interview-guide.md) — skrip wawancara kebutuhan + formulir notulen (Gate 1)
 - [`docs/feature-matrix.md`](docs/feature-matrix.md) — matriks keputusan Adopt/Adapt/Drop terhadap Jira & eazyBI
 - [`docs/business-rules.md`](docs/business-rules.md) — 51 aturan bisnis (penomoran, sequence, state machine, soft delete, RBAC)
+- [`docs/nfr.md`](docs/nfr.md) — 32 non-functional requirements dengan target terukur
+- [`docs/testing/test-plan.md`](docs/testing/test-plan.md) — 42 test case black-box diturunkan dari aturan bisnis
 - [`docs/haki/checklist-haki.md`](docs/haki/checklist-haki.md) — berkas pendaftaran hak cipta
 
 ## Lisensi
