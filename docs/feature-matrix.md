@@ -146,5 +146,5 @@ Rumus KPI harus eksplisit dan bisa dipertanggungjawabkan (lihat `docs/kpi.md`). 
 | Item | Status |
 |---|---|
 | Matriks keputusan | Selesai |
-| Out of scope v1 | Selesai |
+| Out of scope v1 | Selesai | 
 | Persetujuan dosen pembimbing | **Belum** |
