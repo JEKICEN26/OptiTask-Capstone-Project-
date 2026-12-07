@@ -11,7 +11,7 @@ mengumpulkan daftar fitur, melainkan **menguji apakah masalah yang diasumsikan d
 | 1 | Feature adoption matrix selesai | ✔ selesai |
 | 2 | **Wawancara pengguna (dokumen ini)** | sekarang |
 | 3 | FR + user story ditulis **dari** hasil wawancara | setelahnya |
-| 4 | NFR | setelahnya |
+| 4 | NFR | ✔ selesai (tidak bergantung wawancara) |
 | 5 | Freeze requirement bersama dosen | terakhir |
 
 **Batas keras:** wawancara selesai sebelum `prisma/schema.prisma` ditulis (Gate 2).
@@ -20,6 +20,44 @@ mengulang migrasi, seed, API, dan UI.
 
 **Berhenti ketika:** tiga wawancara berturut-turut tidak menghasilkan informasi baru
 (*saturation*). Untuk capstone solo, 2–3 narasumber sudah memadai.
+
+### 1.1 Tiga lapis, bukan delapan pertanyaan saja
+
+Delapan pertanyaan lisan menutup **6 dari 15** asumsi domain. Yang lolos justru dua yang
+paling mahal. Karena itu setiap sesi memakai tiga lapis:
+
+| Lapis | Isi | Durasi | Menutup apa |
+|---|---|---|---|
+| **1 — Discovery** | 8 pertanyaan terbuka (§4) | 30 menit | Cerita proses: hierarki, urutan langkah, status, deadline, siapa melihat progres |
+| **2 — Tertarget** | 5 pertanyaan tentang asumsi mahal (§4b) | 10 menit | Multi-PIC, sign-off vs auto-selesai, pembatalan, deadline wajib, pengulangan |
+| **3 — Validasi** | 22 pernyataan awam, dijawab Benar/Salah/Tidak tahu (`validation-sheet.md`) | 10 menit | Seluruh aturan bisnis yang dapat diputuskan pengguna |
+
+Total ±50 menit per sesi. Lapis 3 yang paling efisien: satu lembar memvalidasi 22 aturan,
+sesuatu yang butuh 22 pertanyaan lisan.
+
+### 1.2 Peta cakupan asumsi
+
+| Asumsi | Biaya jika salah | Ditutup oleh |
+|---|---|---|
+| Hierarki 2 tingkat (Assignment → Activity) | 4–5 hari | Lapis 1 Q1 · Lembar #1 |
+| Satu PIC per assignment | **2–3 hari** | Lapis 2 Q1 · Lembar #2, #3 |
+| Status induk otomatis `DON` vs sign-off formal | 4 jam + ubah alur | Lapis 2 Q2 · Lembar #9, #10 |
+| Langkah berurutan; langkah berikutnya terblokir | 4–6 jam | Lapis 1 Q1/Q4/Q8 · Lembar #4–6 |
+| Langkah boleh mulai saat pendahulu menunggu | 2 jam | Lapis 1 Q4 · Lembar #5 |
+| Set delapan status | 4 jam | Lapis 1 Q2 · Lembar #7, #8 |
+| Boleh buka ulang setelah selesai | 4 jam | Lapis 2 Q2 · Lembar #11 |
+| Pembatalan & penghapusan menyimpan riwayat | 1 hari | Lapis 2 Q3 · Lembar #12, #15 |
+| Deadline wajib atau opsional | 3 jam | Lapis 2 Q4 · Lembar #13, #14 |
+| Pekerjaan berulang (recurrence) | 1 hari | Lapis 2 Q5 · Lembar #16 |
+| Jenis penugasan | 4 jam | Lembar #17 |
+| Siapa boleh ubah status (PIC vs atasan) | 1 hari | Lapis 1 Q5 · Lembar #18–20 |
+| Cakupan divisi | 1 hari | Lapis 1 Q5 · Lembar #20 |
+| Pilihan KPI dashboard | 1 hari | Lapis 1 Q6 · Lembar #21, #22 |
+| Definisi overdue & cycle time | 3 jam | Lembar #21, #22 |
+
+Asumsi teknis (kode diturunkan dari primary key, unique index, transaksi database, panjang
+teks) **tidak** masuk peta ini — itu keputusan engineering yang tidak dapat dan tidak perlu
+divalidasi ke pengguna.
 
 ## 2. Siapa yang Diwawancarai
 
@@ -84,6 +122,37 @@ Tanyakan berurutan. Beri jeda; jangan buru-buru mengisi keheningan.
 **Penutup (3 menit)**
 > "Ada hal yang saya belum tanyakan tapi menurut Anda penting?"
 
+## 4b. Lapis 2 — Lima Pertanyaan Tertarget (10 menit)
+
+Hanya untuk asumsi yang mahal jika salah. Ajukan setelah Lapis 1, bukan sebelum — jawaban
+Lapis 1 biasanya sudah menyentuh sebagian, dan di sini kamu mengonfirmasi.
+
+9. Satu pekerjaan biasanya dikerjakan satu orang, atau bisa beberapa orang sekaligus?
+10. Kalau semua langkah sudah selesai, siapa yang menyatakan pekerjaan itu benar-benar selesai — sistem, atau harus ada yang menutupnya?
+11. Kalau sebuah pekerjaan dibatalkan di tengah jalan, catatannya dihapus atau disimpan sebagai riwayat?
+12. Tenggat waktu selalu ada, atau sebagian pekerjaan berjalan tanpa tenggat?
+13. Ada pekerjaan yang berulang rutin (harian, mingguan, bulanan), atau semuanya sekali jalan?
+
+**Jangan menjelaskan mengapa kamu bertanya.** Kalimat seperti "saya tanya karena kalau
+begitu tabelnya beda" membuat narasumber menjawab agar sistemnya mudah dibuat, bukan agar
+sesuai kenyataan.
+
+## 4c. Lapis 3 — Lembar Validasi (10 menit)
+
+Buka [`validation-sheet.md`](validation-sheet.md). Narasumber membaca 22 pernyataan awam
+dan menandai **Benar / Salah / Tidak tahu**.
+
+| Aturan | Detail |
+|---|---|
+| Bacakan apa adanya | Kalimat sudah dibuat tanpa istilah teknis; jangan diterjemahkan ulang |
+| Jangan menjelaskan lebih dulu | Penjelasan awal mengarahkan jawaban |
+| "Tidak tahu" itu sah | Jangan mendesak; jawaban itu menandai asumsi yang belum terverifikasi |
+| Bila "Salah", tanyakan | *"Kalau begitu, yang benar bagaimana?"* lalu catat di kolom terakhir |
+| Isi bersama, bukan dikirim | Lembar yang diisi sendiri biasanya kembali kosong atau semua "Benar" |
+
+Hasilnya langsung dipakai: jawaban **Salah** → revisi baris di `business-rules.md`;
+**Tidak tahu** → masuk daftar asumsi bagian J dokumen yang sama.
+
 ## 5. Batasan Clean-Room
 
 Berlaku mutlak, termasuk di dalam catatan:
@@ -136,11 +205,11 @@ Berlaku mutlak, termasuk di dalam catatan:
 Isi setelah semua sesi selesai. Setiap temuan **wajib** berujung pada salah satu kolom
 terakhir; temuan yang tidak mengubah apa pun berarti pertanyaannya kurang tajam.
 
-| # | Temuan | Sumber | Mengubah FR? | Mengubah BR? | Mengubah Matrix? |
-|---|---|---|---|---|---|
-| 1 | _(contoh)_ Langkah boleh berjalan paralel bila menunggu pihak lain | N1 | FR-07 | BR-18 | — |
-| 2 | | | | | |
-| 3 | | | | | |
+| # | Temuan | Sumber | Lapis | Mengubah FR? | Mengubah BR? | Mengubah Matrix? |
+|---|---|---|---|---|---|---|
+| 1 | _(contoh)_ Langkah boleh berjalan paralel bila menunggu pihak lain | N1 | 1 (Q4) | FR-07 | BR-18 | — |
+| 2 | _(contoh)_ Satu pekerjaan bisa punya dua PIC | N1 | 2 (Q9) | FR-04 | BR-32, BR-35 | — |
+| 3 | | | | | | |
 
 ## 8. Kalau Tidak Ada Akses Sama Sekali
 
@@ -162,6 +231,8 @@ dokumen lain yang sebenarnya jujur.
 
 | Item | Status |
 |---|---|
-| Panduan & skrip | Selesai |
+| Panduan & skrip (Lapis 1) | Selesai |
+| Pertanyaan tertarget (Lapis 2) | Selesai |
+| Lembar validasi (Lapis 3) | Selesai — lihat `validation-sheet.md` |
 | Sesi wawancara | **Belum** (target: sebelum Gate 2) |
 | Pelacakan temuan | **Belum** |

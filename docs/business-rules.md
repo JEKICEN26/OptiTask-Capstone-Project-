@@ -4,6 +4,7 @@ Aturan bisnis yang mengikat implementasi. Setiap aturan punya ID dan bisa diuji;
 sebuah aturan tidak tercantum di sini, AI atau pengembang **tidak boleh mengarangnya**.
 
 Rujukan istilah: [`glossary.md`](glossary.md). Keputusan fitur: [`feature-matrix.md`](feature-matrix.md).
+Validasi ke pengguna: [`validation-sheet.md`](validation-sheet.md) — 22 pernyataan awam yang menguji aturan di bawah.
 
 **Legenda:** `WAJIB` = harus ditegakkan di backend, bukan hanya di UI.
 Kolom **Uji** menunjuk ke ID test case yang akan dibuat di Gate 5.
