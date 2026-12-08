@@ -108,6 +108,7 @@ npx create-next-app@latest ../optitask-scaffold --ts --tailwind --app --eslint
 - [`docs/glossary.md`](docs/glossary.md) — istilah final, konvensi ID, daftar status
 - [`docs/interview-guide.md`](docs/interview-guide.md) — 3 lapis wawancara: discovery, tertarget, validasi (Gate 1)
 - [`docs/validation-sheet.md`](docs/validation-sheet.md) — 22 pernyataan awam untuk memvalidasi aturan bisnis
+- [`docs/interview/2026-12-08-notes.md`](docs/interview/2026-12-08-notes.md) — notulen wawancara N1 & N2 (disanitasi)
 - [`docs/feature-matrix.md`](docs/feature-matrix.md) — matriks keputusan Adopt/Adapt/Drop terhadap Jira & eazyBI
 - [`docs/business-rules.md`](docs/business-rules.md) — 51 aturan bisnis (penomoran, sequence, state machine, soft delete, RBAC)
 - [`docs/nfr.md`](docs/nfr.md) — 32 non-functional requirements dengan target terukur
