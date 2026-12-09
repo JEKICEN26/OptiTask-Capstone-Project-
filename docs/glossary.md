@@ -57,8 +57,8 @@ Delapan status tetap. Urutan ini adalah urutan tampilan dan urutan tahapan.
 | Kode | Nama | Arti | Warna indikator |
 |---|---|---|---|
 | NST | Not Started | Belum dimulai | Abu-abu `#9CA3AF` |
-| INT | Initiated | Sudah diinisiasi, belum direncanakan | Biru muda `#60A5FA` |
-| PLN | Planning | Sedang direncanakan | Indigo `#818CF8` |
+| INT | Initiated | Permintaan sudah diterima dan dicatat, **belum ada rencana kerja** | Biru muda `#60A5FA` |
+| PLN | Planning | Sudah ada perkiraan langkah, penanggung jawab, dan tenggat | Indigo `#818CF8` |
 | WTG | Waiting | Menunggu pihak lain / dokumen | Kuning `#FBBF24` |
 | IPR | In Progress | Sedang dikerjakan | Biru `#2563EB` |
 | HLD | On Hold | Ditahan sementara | Oranye `#F97316` |
@@ -72,8 +72,9 @@ tuntas hanya karena langkahnya habis — ada berita acara dan pengesahan atasan.
 Transisi status yang legal, dan siapa yang boleh melakukannya, ditetapkan di Gate 1
 (spesifikasi business rule) sebelum implementasi. Lihat `business-rules.md` bagian C.
 
-> **Menunggu konfirmasi:** urutan `INT` (diinisiasi) dan `PLN` (direncanakan) dipertanyakan
-> oleh N1 pada lembar validasi. Bila urutannya berubah, tabel ini dan BR-12 ikut berubah.
+> **Catatan urutan:** N1 mempertanyakan perbedaan `INT` dan `PLN`; N2 menerima keduanya.
+> Urutan tetap `NST → INT → PLN`, dan pembedaannya dipertajam lewat definisi di atas
+> (lihat `docs/interview/2026-12-08-notes.md` §14).
 
 ## Peran Pengguna
 

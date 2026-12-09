@@ -257,10 +257,10 @@ agar dapat ditelusuri.
 | **BR-54** | Cakupan baca = keanggotaan proyek, bukan divisi. Manager dapat melihat assignment divisi lain bila ia terdaftar sebagai anggota, tetapi tetap tidak dapat mengubahnya. | N1 #20, N1/N2 Q5 | TC-45 |
 | **BR-55** | Dokumen penyelesaian disimpan sebagai **tautan** (`document_url`, maks 500 karakter), bukan unggahan berkas. Unggahan berkas masuk roadmap v2. | N1 (dokumen diunggah ke proyek) | — |
 
-**Catatan urutan status:** N1 mempertanyakan apakah `INT` (diinisiasi) atau `PLN`
-(direncanakan) yang lebih dulu, dan apakah keduanya perlu ada. **Belum diubah** — menunggu
-konfirmasi. Bila hasilnya urutan berubah, yang terdampak: tabel C.2, diagram C.2,
-`glossary.md`, TC-10, dan seed data.
+**Catatan urutan status:** N1 mempertanyakan pembedaan `INT` dan `PLN`; N2 menerima
+keduanya. **Urutan tetap** `NST → INT → PLN`; yang dipertajam adalah definisinya
+(`glossary.md`). Bila kelak keduanya digabung, yang terdampak: BR-12, tabel C.2, TC-10,
+dan seed data — bukan arsitektur.
 
 ---
 
