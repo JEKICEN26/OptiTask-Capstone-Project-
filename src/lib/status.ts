@@ -13,13 +13,13 @@ export interface StatusMeta {
 }
 
 export const STATUSES: StatusMeta[] = [
-  { code: "NST", label: "Not Started", short: "Belum mulai", order: 1, color: "#9CA3AF", terminal: false },
-  { code: "INT", label: "Initiated", short: "Diinisiasi", order: 2, color: "#60A5FA", terminal: false },
-  { code: "PLN", label: "Planning", short: "Direncanakan", order: 3, color: "#818CF8", terminal: false },
-  { code: "WTG", label: "Waiting", short: "Menunggu", order: 4, color: "#FBBF24", terminal: false },
+  { code: "NST", label: "Not Started", short: "Belum mulai", order: 1, color: "#94A3B8", terminal: false },
+  { code: "INT", label: "Initiated", short: "Diinisiasi", order: 2, color: "#64748B", terminal: false },
+  { code: "PLN", label: "Planning", short: "Direncanakan", order: 3, color: "#6366F1", terminal: false },
+  { code: "WTG", label: "Waiting", short: "Menunggu", order: 4, color: "#F59E0B", terminal: false },
   { code: "IPR", label: "In Progress", short: "Dikerjakan", order: 5, color: "#2563EB", terminal: false },
-  { code: "HLD", label: "On Hold", short: "Ditahan", order: 6, color: "#F97316", terminal: false },
-  { code: "VRF", label: "Waiting Verification", short: "Menunggu verifikasi", order: 7, color: "#0D9488", terminal: false },
+  { code: "HLD", label: "On Hold", short: "Ditahan", order: 6, color: "#EA580C", terminal: false },
+  { code: "VRF", label: "Waiting Verification", short: "Menunggu verifikasi", order: 7, color: "#7C3AED", terminal: false },
   { code: "DON", label: "Done", short: "Selesai", order: 8, color: "#16A34A", terminal: true },
   { code: "CAN", label: "Cancelled", short: "Dibatalkan", order: 9, color: "#DC2626", terminal: true },
 ];

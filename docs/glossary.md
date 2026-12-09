@@ -56,13 +56,13 @@ Delapan status tetap. Urutan ini adalah urutan tampilan dan urutan tahapan.
 
 | Kode | Nama | Arti | Warna indikator |
 |---|---|---|---|
-| NST | Not Started | Belum dimulai | Abu-abu `#9CA3AF` |
-| INT | Initiated | Permintaan sudah diterima dan dicatat, **belum ada rencana kerja** | Biru muda `#60A5FA` |
-| PLN | Planning | Sudah ada perkiraan langkah, penanggung jawab, dan tenggat | Indigo `#818CF8` |
-| WTG | Waiting | Menunggu pihak lain / dokumen | Kuning `#FBBF24` |
+| NST | Not Started | Belum dimulai | Abu-abu `#94A3B8` |
+| INT | Initiated | Permintaan sudah diterima dan dicatat, **belum ada rencana kerja** | Slate `#64748B` |
+| PLN | Planning | Sudah ada perkiraan langkah, penanggung jawab, dan tenggat | Indigo `#6366F1` |
+| WTG | Waiting | Menunggu pihak lain / dokumen | Amber `#F59E0B` |
 | IPR | In Progress | Sedang dikerjakan | Biru `#2563EB` |
-| HLD | On Hold | Ditahan sementara | Oranye `#F97316` |
-| VRF | Waiting Verification | Seluruh langkah selesai, menunggu pengesahan atasan | Teal `#0D9488` |
+| HLD | On Hold | Ditahan sementara | Oranye `#EA580C` |
+| VRF | Waiting Verification | Seluruh langkah selesai, menunggu pengesahan atasan | Violet `#7C3AED` |
 | DON | Done | Selesai | Hijau `#16A34A` |
 | CAN | Cancelled | Dibatalkan | Merah `#DC2626` |
 

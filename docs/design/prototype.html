@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OptiTask — Prototipe Gate 3</title>
+<style>
+  :root{
+    --brand:#0F766E; --brand-deep:#115E59; --brand-tint:#ECFDF5; --brand-soft:#99F6E4;
+    --ink:#0F172A; --ink2:#334155; --muted:#64748B; --faint:#94A3B8;
+    --surface:#fff; --canvas:#F6F8FA; --line:#E4E9F0; --hover:#F1F5F9;
+    --nst:#94A3B8; --int:#64748B; --pln:#6366F1; --wtg:#F59E0B; --ipr:#2563EB;
+    --hld:#EA580C; --vrf:#7C3AED; --don:#16A34A; --can:#DC2626;
+    --r:10px; --shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--canvas);color:var(--ink);
+    font:14px/1.45 -apple-system,"Segoe UI",Inter,Roboto,Arial,sans-serif}
+  button{font:inherit;cursor:pointer}
+  a{color:var(--brand);text-decoration:none}
+  .app{min-height:100vh;display:flex;flex-direction:column}
+
+  /* ---------- nav ---------- */
+  .nav{height:60px;display:flex;align-items:center;gap:26px;padding:0 20px;
+    background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.2px}
+  .logo i{width:22px;height:22px;border-radius:7px;background:var(--brand);display:block}
+  .nav a.link{color:var(--muted);font-size:13px;padding:20px 0;border-bottom:3px solid transparent}
+  .nav a.link.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .nav .spacer{flex:1}
+  .who{display:flex;align-items:center;gap:8px;background:var(--canvas);border-radius:999px;padding:5px 12px 5px 5px;font-size:12px;color:var(--ink2)}
+  .who i{width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--brand-deep);
+    display:grid;place-items:center;font-style:normal;font-weight:700;font-size:11px}
+
+  /* ---------- layout ---------- */
+  main{flex:1;padding:22px;max-width:1500px;width:100%;margin:0 auto}
+  h1{font-size:23px;margin:0 0 2px;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .row{display:flex;align-items:center;gap:10px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+
+  /* ---------- controls ---------- */
+  .btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 15px;font-weight:600;font-size:13px}
+  .btn:hover{background:var(--brand-deep)}
+  .btn.ghost{background:var(--surface);color:var(--ink2);border:1px solid var(--line);font-weight:500}
+  .btn.ghost:hover{background:var(--hover)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  input,select,textarea{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);
+    border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px}
+  label{display:block;font-size:11px;font-weight:600;color:var(--ink);margin:0 0 5px}
+
+  .filters{display:grid;grid-template-columns:1fr 200px 200px auto auto;gap:8px;padding:12px;margin:0 0 14px}
+
+  /* ---------- table ---------- */
+  .split{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{text-align:left;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);
+    background:var(--hover);padding:10px 12px;font-weight:700}
+  thead th:first-child{border-radius:10px 0 0 0}
+  thead th:last-child{border-radius:0 10px 0 0}
+  tbody td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--hover)}
+  tbody tr.sel{background:var(--brand-tint)}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--ink2)}
+  .meta{font-size:11px;color:var(--faint);margin-top:2px}
+  .late{color:var(--can);font-weight:700;font-size:10px;margin-left:6px}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;
+    padding:3px 9px;font-size:10px;white-space:nowrap;background:var(--surface)}
+  .badge b{font-family:ui-monospace,monospace;font-weight:700}
+  .badge s{width:7px;height:7px;border-radius:50%;display:block;text-decoration:none}
+
+  .pager{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;
+    border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+
+  /* ---------- detail ---------- */
+  .detail{padding:16px;min-height:200px}
+  .detail h2{font-size:16px;margin:2px 0 8px;line-height:1.3}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0}
+  .kv dt{font-size:10px;color:var(--faint)}
+  .kv dd{margin:2px 0 0;font-size:13px}
+  .steps{list-style:none;padding:0;margin:14px 0 0}
+  .steps li{display:flex;gap:10px;padding-bottom:16px;position:relative}
+  .steps li:not(:last-child)::before{content:"";position:absolute;left:11px;top:24px;bottom:2px;width:2px;background:var(--line)}
+  .steps .num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);
+    display:grid;place-items:center;font-size:10px;font-weight:700;flex:0 0 auto;z-index:1}
+  .steps .body{flex:1}
+  .steps .body b{font-weight:600;font-size:13px}
+  .steps .body span{display:block;font-size:11px;color:var(--faint)}
+  .empty{padding:28px;text-align:center;color:var(--muted);font-size:12px}
+
+  /* ---------- modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.42);display:none;z-index:60;
+    align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+  .overlay.open{display:flex}
+  .modal{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:700px;padding:22px}
+  .modal h3{margin:0 0 2px;font-size:19px}
+  .modal .hint{color:var(--muted);font-size:12px;margin:0 0 14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+
+  .opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;
+    padding:11px 12px;margin-bottom:8px;cursor:pointer;background:var(--surface)}
+  .opt.on{border-color:var(--brand);background:var(--brand-tint)}
+  .opt .dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}
+  .opt.on .dot{border-color:var(--brand)}
+  .opt.on .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand)}
+
+  /* ---------- dashboard ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+  .kpi{padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);border-left-width:4px}
+  .kpi small{font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .kpi b{display:block;font-size:30px;line-height:1.15;margin:4px 0 2px}
+  .kpi span{font-size:10px;color:var(--faint)}
+  .charts{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+  .chart{padding:14px 16px}
+  .chart h4{margin:0 0 2px;font-size:13px}
+  .chart p{margin:0 0 14px;font-size:10px;color:var(--faint)}
+  .bars{display:flex;align-items:flex-end;gap:14px;height:150px}
+  .bars div{flex:1;background:var(--brand);border-radius:6px 6px 0 0;position:relative}
+  .bars div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--faint)}
+  .hbars{display:flex;flex-direction:column;gap:9px}
+  .hbar{display:flex;align-items:center;gap:8px;font-size:11px}
+  .hbar em{width:40px;font-style:normal;font-weight:700;color:var(--ink2)}
+  .hbar i{height:12px;border-radius:6px;display:block}
+  .hbar u{text-decoration:none;color:var(--faint)}
+
+  /* ---------- states ---------- */
+  .skel{background:var(--hover);border-radius:5px;height:12px;margin-bottom:12px}
+  .err{padding:40px;text-align:center}
+  .err .ic{width:64px;height:64px;border-radius:50%;background:#FEF2F2;color:var(--can);
+    display:grid;place-items:center;font-size:26px;font-weight:700;margin:0 auto 14px}
+
+  /* ---------- toast + toolbar ---------- */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-size:12px;transition:.22s;z-index:80}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toolbar{position:fixed;right:18px;bottom:18px;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:6px;display:flex;gap:4px;box-shadow:var(--shadow);z-index:70}
+  .toolbar button{border:0;background:transparent;border-radius:999px;padding:7px 12px;font-size:11px;color:var(--muted)}
+  .toolbar button.on{background:var(--brand);color:#fff;font-weight:600}
+
+  /* ---------- login ---------- */
+  .login{min-height:100vh;display:grid;place-items:center;background:var(--canvas)}
+  .login .card{width:400px;padding:26px;border-radius:16px;box-shadow:var(--shadow)}
+  .topbar{height:6px;background:var(--brand);position:fixed;top:0;left:0;right:0}
+
+  .hide{display:none !important}
+  @media (max-width:1080px){
+    .split{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .charts{grid-template-columns:1fr}
+    .filters{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    main{padding:14px}
+    .nav{gap:14px;padding:0 12px}
+    .nav a.link{font-size:12px}
+    thead{display:none}
+    tbody td{display:block;border:0;padding:2px 0}
+    tbody tr{border-top:1px solid var(--line);padding:10px 12px;display:block}
+    .filters{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- NAV -->
+  <nav class="nav hide" id="nav">
+    <span class="logo"><i></i>OptiTask</span>
+    <a href="#" class="link active" data-screen="list">Penugasan</a>
+    <a href="#" class="link" data-screen="master">Data Referensi</a>
+    <a href="#" class="link" data-screen="dash">Dashboard</a>
+    <span class="spacer"></span>
+    <span class="who"><i>A</i>Ayu Prameswari</span>
+  </nav>
+
+  <!-- LOGIN -->
+  <section class="login" id="screen-login">
+    <div class="topbar"></div>
+    <div class="card">
+      <div class="logo" style="margin-bottom:18px"><i></i>OptiTask</div>
+      <h1 style="font-size:21px">Masuk ke akun Anda</h1>
+      <p class="sub" style="margin-bottom:18px">Gunakan akun yang diberikan Admin divisi.</p>
+      <label>E-mail</label>
+      <input id="email" value="ayu@example.com" />
+      <div style="height:12px"></div>
+      <label>Kata sandi</label>
+      <input type="password" value="password123" />
+      <div style="height:16px"></div>
+      <button class="btn" style="width:100%" id="btn-login">Masuk</button>
+      <p class="sub" style="margin:12px 0 0;font-size:12px">Lupa kata sandi? Hubungi Admin divisi.</p>
+    </div>
+  </section>
+
+  <!-- LIST -->
+  <main id="screen-list" class="hide">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <div>
+        <h1>Penugasan</h1>
+        <p class="sub" style="margin:0" id="count-label">40 penugasan · masuk sebagai Ayu Prameswari (ADMIN)</p>
+      </div>
+      <button class="btn" id="btn-new">Penugasan baru</button>
+    </div>
+
+    <div class="card filters">
+      <input id="q" placeholder="Cari kode, judul, catatan" />
+      <select id="f-div"><option value="">Semua divisi</option></select>
+      <select id="f-status"><option value="">Semua status</option></select>
+      <button class="btn" id="btn-apply">Terapkan</button>
+      <button class="btn ghost" id="btn-reset">Reset</button>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <table>
+          <thead><tr>
+            <th>Kode</th><th>Judul</th><th>Divisi</th><th>PIC</th><th>Status</th><th>Tenggat</th><th style="text-align:right">Progres</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="pager">
+          <span id="page-label">Halaman 1</span>
+          <button class="btn ghost" style="padding:6px 10px">Berikutnya</button>
+        </div>
+      </div>
+      <aside class="card detail" id="detail"></aside>
+    </div>
+  </main>
+
+  <!-- MASTER -->
+  <main id="screen-master" class="hide">
+    <h1>Data Referensi</h1>
+    <p class="sub">Divisi, jenis penugasan, dan pengguna. Hanya Admin yang dapat menambah data.</p>
+    <div class="split" style="grid-template-columns:1fr 1fr">
+      <div class="card" style="padding:16px">
+        <strong style="font-size:12px;letter-spacing:.5px;color:var(--muted)">DIVISI (5)</strong>
+        <div id="div-list" style="margin-top:10px"></div>
+      </div>
+      <div class="card" style="padding:16px">
+        <strong style="font-size:12px;letter-spacing:.5px;color:var(--muted)">JENIS PENUGASAN (3)</strong>
+        <div id="type-list" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px;overflow:hidden">
+      <table><thead><tr><th>Nama</th><th>E-mail</th><th>Peran</th><th>Divisi</th><th>Status</th></tr></thead>
+      <tbody id="user-rows"></tbody></table>
+    </div>
+  </main>
+
+  <!-- DASHBOARD -->
+  <main id="screen-dash" class="hide">
+    <h1>Dashboard</h1>
+    <p class="sub">Ringkasan progres · data sintetis · per 9 Desember 2026</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="charts">
+      <div class="card chart">
+        <h4>Tren penyelesaian per bulan</h4><p>jumlah penugasan berstatus DON</p>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div class="card chart">
+        <h4>Sebaran status</h4><p>seluruh penugasan aktif</p>
+        <div class="hbars" id="dist"></div>
+      </div>
+    </div>
+    <div class="charts" style="margin-top:12px">
+      <div class="card chart">
+        <h4>Beban per PIC</h4><p>aktivitas aktif yang belum selesai</p>
+        <div class="hbars" id="load"></div>
+      </div>
+      <div class="card chart">
+        <h4>Terlambat per divisi</h4><p>lewat tenggat dan belum selesai</p>
+        <div class="hbars" id="late"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL: form -->
+<div class="overlay" id="modal-form">
+  <div class="modal">
+    <h3>Penugasan baru</h3>
+    <p class="hint">Kode ASG dibuat otomatis setelah tersimpan.</p>
+    <div class="grid2">
+      <div style="grid-column:1/-1"><label>Judul</label><input id="m-title" placeholder="Judul penugasan" /></div>
+      <div><label>Divisi</label><select id="m-div"></select></div>
+      <div><label>Jenis</label><select id="m-type"></select></div>
+      <div><label>PIC utama</label><select id="m-pic"></select></div>
+      <div><label>Tenggat</label><input type="date" id="m-deadline" value="2026-12-31" /></div>
+      <div style="grid-column:1/-1"><label>Catatan</label><textarea id="m-notes" rows="2" placeholder="Opsional"></textarea></div>
+    </div>
+    <p id="m-error" style="color:var(--can);font-size:12px;margin:10px 0 0"></p>
+    <div class="actions">
+      <button class="btn ghost" data-close>Batal</button>
+      <button class="btn" id="btn-save">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: status -->
+<div class="overlay" id="modal-status">
+  <div class="modal" style="max-width:560px">
+    <h3>Ubah status</h3>
+    <p class="hint" id="st-sub">—</p>
+    <label>Status saat ini</label>
+    <div id="st-now" style="margin-bottom:14px"></div>
+    <label>Pindah ke</label>
+    <div id="st-opts"></div>
+    <div style="margin-top:12px"><label>Catatan</label><textarea id="st-note" rows="2" placeholder="Wajib untuk Menunggu, Ditahan, Dibatalkan"></textarea></div>
+    <p id="st-error" style="color:var(--can);font-size:12px;margin:10px 0 0"></p>
+    <div class="actions">
+      <button class="btn ghost" data-close>Batal</button>
+      <button class="btn" id="btn-apply-status">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="toolbar">
+  <button data-state="normal" class="on">Normal</button>
+  <button data-state="empty">Kosong</button>
+  <button data-state="loading">Memuat</button>
+  <button data-state="error">Galat</button>
+</div>
+
+<script>
+const STATUS = {
+  NST:['Belum mulai','var(--nst)'], INT:['Diinisiasi','var(--int)'], PLN:['Direncanakan','var(--pln)'],
+  WTG:['Menunggu','var(--wtg)'], IPR:['Dikerjakan','var(--ipr)'], HLD:['Ditahan','var(--hld)'],
+  VRF:['Menunggu verifikasi','var(--vrf)'], DON:['Selesai','var(--don)'], CAN:['Dibatalkan','var(--can)']
+};
+const DIVISIONS = ['IT Infrastructure','Application Development','IT Governance','IT Security','Service Desk'];
+const TYPES = ['Proyek','Operasional','Permintaan Layanan'];
+const PEOPLE = ['Damar Prakoso','Farah Nadhira','Gita Larasati','Elang Saputra','Hendra Wibisono','Citra Halimah'];
+const TITLES = ['Migrasi layanan berkas ke penyimpanan terpusat','Penyusunan prosedur pencadangan data bulanan',
+  'Perbaikan integrasi antrean layanan','Penyusunan katalog layanan dukungan','Peninjauan hak akses berkala',
+  'Pembaruan sertifikat keamanan situs','Penataan ulang jaringan lantai tiga','Uji pemulihan data',
+  'Pembuatan panduan penggunaan aplikasi','Penyesuaian kuota penyimpanan'];
+
+let nextId = 41;
+const db = Array.from({length:40}, (_,i) => {
+  const st = ['IPR','IPR','VRF','DON','PLN','NST','WTG','HLD','CAN'][i % 9];
+  return {
+    id: i+1, code: 'ASG-' + String(i+1).padStart(5,'0'),
+    title: TITLES[i % TITLES.length],
+    div: DIVISIONS[i % DIVISIONS.length],
+    pic: PEOPLE[i % PEOPLE.length],
+    type: TYPES[i % TYPES.length],
+    status: st,
+    deadline: `2026-12-${String(4 + (i % 24)).padStart(2,'0')}`,
+    overdue: i % 7 === 0 && st !== 'DON' && st !== 'CAN',
+    progress: [0,20,40,60,80,100][i % 6],
+    steps: [
+      {seq:1, label:'Penyiapan dokumen teknis', pic:'Damar Prakoso', status:'DON'},
+      {seq:2, label:'Koordinasi dengan unit terkait', pic:'Elang Saputra', status:'DON'},
+      {seq:3, label:'Pelaksanaan pemindahan data', pic:'Farah Nadhira', status: st === 'VRF' || st === 'DON' ? 'DON' : 'IPR'},
+      {seq:4, label:'Pengujian hasil', pic:'Damar Prakoso', status: st === 'VRF' || st === 'DON' ? 'DON' : 'NST'}
+    ]
+  };
+});
+
+let selectedId = db[0].id;
+let filter = {q:'', div:'', status:''};
+let uiState = 'normal';
+
+const $ = s => document.querySelector(s);
+const el = (t, c, h) => { const n = document.createElement(t); if(c) n.className = c; if(h!=null) n.innerHTML = h; return n; };
+const badge = code => `<span class="badge"><s style="background:${STATUS[code][1]}"></s><b>${code}</b>${STATUS[code][0]}</span>`;
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function go(screen){
+  ['login','list','master','dash'].forEach(s => $('#screen-' + s).classList.toggle('hide', s !== screen));
+  $('#nav').classList.toggle('hide', screen === 'login');
+  document.querySelectorAll('.nav a.link').forEach(a => a.classList.toggle('active', a.dataset.screen === screen));
+  if(screen === 'list') renderList();
+  if(screen === 'master') renderMaster();
+  if(screen === 'dash') renderDash();
+}
+
+function renderList(){
+  const rows = $('#rows'); rows.innerHTML = '';
+  let data = db.filter(d => {
+    const q = filter.q.toLowerCase();
+    return (!q || d.code.toLowerCase().includes(q) || d.title.toLowerCase().includes(q))
+      && (!filter.div || d.div === filter.div) && (!filter.status || d.status === filter.status);
+  });
+  $('#count-label').textContent = `${data.length} penugasan · masuk sebagai Ayu Prameswari (ADMIN)`;
+
+  if(uiState === 'empty' || data.length === 0){
+    rows.innerHTML = `<tr><td colspan="7"><div class="empty">
+      <div style="width:120px;height:80px;background:var(--canvas);border-radius:10px;margin:0 auto 14px"></div>
+      <strong style="display:block;color:var(--ink);font-size:14px;margin-bottom:4px">Belum ada penugasan</strong>
+      Mulai dengan membuat penugasan pertama.<br>
+      <button class="btn" style="margin-top:14px" onclick="openForm()">Penugasan baru</button>
+    </div></td></tr>`;
+    $('#detail').innerHTML = '<div class="empty">Pilih satu penugasan untuk melihat detailnya.</div>';
+    return;
+  }
+  if(uiState === 'loading'){
+    rows.innerHTML = Array.from({length:6}, () => `<tr><td colspan="7">
+      <div class="skel" style="width:80px"></div><div class="skel" style="width:60%;margin-top:-6px"></div></td></tr>`).join('');
+    $('#detail').innerHTML = '<div class="empty">Memuat…</div>';
+    return;
+  }
+  if(uiState === 'error'){
+    rows.innerHTML = `<tr><td colspan="7"><div class="err">
+      <div class="ic">!</div>
+      <strong style="font-size:15px">Gagal memuat data</strong>
+      <p style="color:var(--muted);font-size:12px;margin:6px 0">Koneksi ke server terputus. Periksa jaringan lalu coba lagi.</p>
+      <p style="font-size:10px;color:var(--faint)">Kode: INTERNAL · req 01HQ8…</p>
+      <button class="btn ghost" style="margin-top:12px" onclick="setState('normal')">Coba lagi</button>
+    </div></td></tr>`;
+    $('#detail').innerHTML = '<div class="empty">Data tidak tersedia.</div>';
+    return;
+  }
+
+  data.forEach(d => {
+    const tr = el('tr', d.id === selectedId ? 'sel' : '');
+    tr.innerHTML = `
+      <td class="code">${d.code}</td>
+      <td><strong style="font-weight:600">${d.title}</strong><div class="meta">${d.type} · ${d.steps.length} aktivitas</div></td>
+      <td style="color:var(--muted)">${d.div}</td>
+      <td style="color:var(--muted)">${d.pic}</td>
+      <td>${badge(d.status)}</td>
+      <td style="color:var(--muted)">${d.deadline}${d.overdue ? '<span class="late">TERLAMBAT</span>' : ''}</td>
+      <td style="text-align:right;font-variant-numeric:tabular-nums">${d.progress}%</td>`;
+    tr.onclick = () => { selectedId = d.id; renderList(); };
+    rows.appendChild(tr);
+  });
+  renderDetail();
+}
+
+function renderDetail(){
+  const d = db.find(x => x.id === selectedId);
+  const box = $('#detail');
+  if(!d){ box.innerHTML = '<div class="empty">Pilih satu penugasan untuk melihat detailnya.</div>'; return; }
+  box.innerHTML = `
+    <div class="code">${d.code}</div>
+    <h2>${d.title}</h2>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${badge(d.status)}${d.overdue ? '<span class="badge" style="border-color:#FCA5A5;color:var(--can)">TERLAMBAT</span>' : ''}</div>
+    <dl class="kv">
+      <div><dt>Divisi</dt><dd>${d.div}</dd></div>
+      <div><dt>Jenis</dt><dd>${d.type}</dd></div>
+      <div><dt>PIC utama</dt><dd>${d.pic}</dd></div>
+      <div><dt>Tenggat</dt><dd>${d.deadline}</dd></div>
+    </dl>
+    <strong style="font-size:10px;letter-spacing:.6px;color:var(--muted)">AKTIVITAS (${d.steps.length}) · LINIMASA</strong>
+    <ul class="steps">
+      ${d.steps.map(s => `<li>
+        <span class="num" style="border-color:${STATUS[s.status][1]};color:${STATUS[s.status][1]}">${s.seq}</span>
+        <div class="body"><b>${s.label}</b><span>${s.pic}</span></div>
+        <div>${badge(s.status)}</div>
+      </li>`).join('')}
+    </ul>
+    ${d.status === 'VRF' ? '<button class="btn" style="width:100%;margin-top:6px" onclick="openStatus()">Sahkan penyelesaian (VRF → DON)</button>'
+      : d.status === 'DON' ? '<button class="btn ghost" style="width:100%;margin-top:6px" disabled>Selesai &amp; disahkan</button>'
+      : '<button class="btn ghost" style="width:100%;margin-top:6px" onclick="openStatus()">Ubah status aktivitas</button>'}`;
+}
+
+function renderMaster(){
+  $('#div-list').innerHTML = DIVISIONS.map(d => `
+    <div class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)">
+      <span>${d}</span><span class="meta">3 pengguna · 12 penugasan</span></div>`).join('');
+  $('#type-list').innerHTML = TYPES.map(t => `
+    <div class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)">
+      <span>${t}</span><span class="meta">18 penugasan</span></div>`).join('');
+  $('#user-rows').innerHTML = PEOPLE.map((p, i) => `<tr style="cursor:default">
+    <td>${p}</td><td class="code">${p.split(' ')[0].toLowerCase()}@example.com</td>
+    <td>${['ADMIN','MANAGER','MANAGER','PIC','PIC','PIC'][i]}</td>
+    <td style="color:var(--muted)">${DIVISIONS[i % DIVISIONS.length]}</td>
+    <td><span class="badge" style="background:var(--brand-tint);border-color:var(--brand-soft);color:var(--brand-deep)">aktif</span></td>
+  </tr>`).join('');
+}
+
+function renderDash(){
+  const total = db.filter(d => d.status !== 'DON' && d.status !== 'CAN').length;
+  const kpi = [
+    ['Total aktif', total, 'var(--ink)'],
+    ['Dikerjakan', db.filter(d => d.status === 'IPR').length, 'var(--ipr)'],
+    ['Terlambat', db.filter(d => d.overdue).length, 'var(--can)'],
+    ['Menunggu verifikasi', db.filter(d => d.status === 'VRF').length, 'var(--vrf)'],
+    ['Selesai bulan ini', db.filter(d => d.status === 'DON').length, 'var(--don)']
+  ];
+  $('#kpis').innerHTML = kpi.map(([l, v, c]) => `
+    <div class="kpi" style="border-left-color:${c}"><small>${l}</small>
+      <b style="color:${c}">${v}</b><span>klik untuk memfilter daftar</span></div>`).join('');
+  $('#bars').innerHTML = [[40,'Jul'],[62,'Agu'],[48,'Sep'],[84,'Okt'],[70,'Nov'],[96,'Des']]
+    .map(([h, m]) => `<div style="height:${h}%"><span>${m}</span></div>`).join('');
+  const dist = Object.keys(STATUS).map(k => [k, db.filter(d => d.status === k).length]).filter(x => x[1]);
+  const maxD = Math.max(...dist.map(x => x[1]));
+  $('#dist').innerHTML = dist.map(([k, n]) => `<div class="hbar"><em>${k}</em>
+    <i style="width:${(n / maxD) * 62}%;background:${STATUS[k][1]}"></i><u>${n}</u></div>`).join('');
+  const load = PEOPLE.slice(0, 5).map((p, i) => [p, 9 - i]);
+  $('#load').innerHTML = load.map(([p, n]) => `<div class="hbar"><em style="width:110px;font-weight:400;color:var(--ink)">${p}</em>
+    <i style="width:${n * 5}%;background:var(--brand-soft)"></i><u>${n}</u></div>`).join('');
+  const late = DIVISIONS.slice(0, 4).map((d, i) => [d, 3 - (i % 3)]);
+  $('#late').innerHTML = late.map(([d, n]) => `<div class="hbar"><em style="width:130px;font-weight:400;color:var(--ink)">${d}</em>
+    <i style="width:${n * 12}%;background:var(--can)"></i><u>${n}</u></div>`).join('');
+}
+
+/* ---------- modal form ---------- */
+function openForm(){
+  $('#modal-form').classList.add('open');
+  $('#m-error').textContent = '';
+  $('#m-title').value = '';
+  $('#m-title').focus();
+}
+function saveForm(){
+  const title = $('#m-title').value.trim();
+  if(title.length < 5){ $('#m-error').textContent = 'Judul minimal 5 karakter.'; return; }
+  const d = {
+    id: nextId, code: 'ASG-' + String(nextId).padStart(5,'0'), title,
+    div: $('#m-div').value, type: $('#m-type').value, pic: $('#m-pic').value,
+    status: 'NST', deadline: $('#m-deadline').value, overdue: false, progress: 0,
+    steps: [{seq:1, label:'Langkah pertama', pic:$('#m-pic').value, status:'NST'}]
+  };
+  nextId++; db.unshift(d); selectedId = d.id;
+  $('#modal-form').classList.remove('open');
+  toast(`${d.code} dibuat · status NST`);
+  renderList();
+}
+
+/* ---------- modal status ---------- */
+let pendingStatus = 'DON';
+function openStatus(){
+  const d = db.find(x => x.id === selectedId);
+  $('#modal-status').classList.add('open');
+  $('#st-sub').textContent = `${d.code} · ${d.title}`;
+  $('#st-now').innerHTML = badge(d.status);
+  $('#st-error').textContent = '';
+  $('#st-note').value = '';
+  const options = d.status === 'VRF'
+    ? [['DON','Selesai','tidak perlu catatan'],['CAN','Dibatalkan','wajib catatan']]
+    : [['IPR','Dikerjakan','—'],['WTG','Menunggu pihak lain','wajib catatan'],['HLD','Ditahan','wajib catatan'],['CAN','Dibatalkan','wajib catatan']];
+  pendingStatus = options[0][0];
+  $('#st-opts').innerHTML = options.map(([k, label, note]) => `
+    <div class="opt ${k === pendingStatus ? 'on' : ''}" data-k="${k}">
+      <span class="dot"></span><span style="flex:1">${label}</span>
+      ${badge(k)}<span class="meta">${note}</span>
+    </div>`).join('');
+  document.querySelectorAll('#st-opts .opt').forEach(o => o.onclick = () => {
+    pendingStatus = o.dataset.k;
+    document.querySelectorAll('#st-opts .opt').forEach(x => x.classList.toggle('on', x === o));
+  });
+}
+function applyStatus(){
+  const d = db.find(x => x.id === selectedId);
+  const needNote = ['WTG','HLD','CAN'].includes(pendingStatus);
+  if(needNote && $('#st-note').value.trim().length < 5){
+    $('#st-error').textContent = 'Status ini mewajibkan catatan alasan (minimal 5 karakter).';
+    return;
+  }
+  d.status = pendingStatus;
+  if(pendingStatus === 'DON'){ d.progress = 100; d.steps.forEach(s => s.status = 'DON'); }
+  if(pendingStatus === 'CAN'){ d.overdue = false; }
+  $('#modal-status').classList.remove('open');
+  toast(pendingStatus === 'DON' ? `${d.code} disahkan · status DON` : `${d.code} → ${pendingStatus}`);
+  renderList();
+}
+
+/* ---------- states ---------- */
+function setState(s){
+  uiState = s;
+  document.querySelectorAll('.toolbar button').forEach(b => b.classList.toggle('on', b.dataset.state === s));
+  go('list');
+}
+
+/* ---------- init ---------- */
+function init(){
+  $('#f-div').innerHTML += DIVISIONS.map(d => `<option>${d}</option>`).join('');
+  $('#f-status').innerHTML += Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${k} — ${v[0]}</option>`).join('');
+  $('#m-div').innerHTML = DIVISIONS.map(d => `<option>${d}</option>`).join('');
+  $('#m-type').innerHTML = TYPES.map(t => `<option>${t}</option>`).join('');
+  $('#m-pic').innerHTML = PEOPLE.map(p => `<option>${p}</option>`).join('');
+
+  $('#btn-login').onclick = () => go('list');
+  $('#btn-new').onclick = openForm;
+  $('#btn-save').onclick = saveForm;
+  $('#btn-apply-status').onclick = applyStatus;
+  $('#btn-apply').onclick = () => {
+    filter = {q: $('#q').value, div: $('#f-div').value, status: $('#f-status').value};
+    uiState = 'normal'; setState('normal');
+  };
+  $('#btn-reset').onclick = () => {
+    $('#q').value = ''; $('#f-div').value = ''; $('#f-status').value = '';
+    filter = {q:'', div:'', status:''}; setState('normal');
+  };
+  document.querySelectorAll('.nav a.link').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.screen); });
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.overlay').classList.remove('open'));
+  document.querySelectorAll('.overlay').forEach(o => o.onclick = e => { if(e.target === o) o.classList.remove('open'); });
+  document.querySelectorAll('.toolbar button').forEach(b => b.onclick = () => setState(b.dataset.state));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open')); });
+}
+init();
+</script>
+</body>
+</html>
