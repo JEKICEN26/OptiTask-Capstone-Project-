@@ -5,6 +5,8 @@ import { STATUSES } from "@/lib/status";
 // Halaman status sementara (Sprint 0). Tujuannya membuktikan tiga hal sekaligus:
 // aplikasi berjalan, Prisma tersambung, dan data seed terbaca.
 // Akan diganti dashboard pada Sprint 3.
+// Halaman membaca basis data; render per-request.
+export const instant = false;
 export default async function Home() {
   // Next 16 (cacheComponents): menandai komponen ini butuh koneksi per-request.
   await connection();
