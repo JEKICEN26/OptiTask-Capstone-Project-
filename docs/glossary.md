@@ -24,7 +24,8 @@ di antarmuka, kode, database, dan dokumen. Jangan membuat sinonim.
 | Activity | Sub-langkah di dalam satu assignment, dijalankan oleh satu PIC | `activities` | Aktivitas |
 | Sequence | Nomor urut aktivitas di dalam satu assignment, dihitung otomatis (`MAX + 1`) | `activities.sequence_number` | Langkah ke- |
 | Division | Unit organisasi pemilik assignment | `divisions` | Divisi |
-| PIC | *Person in Charge* — penanggung jawab satu assignment atau aktivitas | `users` (FK `pic_id`) | PIC |
+| PIC | *Person in Charge* — penanggung jawab **utama** satu assignment, atau satu activity | `assignments.pic_id`, `activities.pic_id` | PIC |
+| Anggota | Pengguna yang ikut mengerjakan satu assignment tanpa menjadi penanggung jawab utama | `assignment_members` | Anggota |
 | Assignment Type | Klasifikasi sifat pekerjaan (mis. proyek, operasional, permintaan layanan) | `assignment_types` | Jenis Penugasan |
 | Recurrence | Pola pengulangan assignment (mis. harian, mingguan, bulanan, sekali jalan) | `recurrences` | Pengulangan |
 | Status | Tahap progres suatu assignment atau aktivitas | `statuses` | Status |
@@ -61,11 +62,18 @@ Delapan status tetap. Urutan ini adalah urutan tampilan dan urutan tahapan.
 | WTG | Waiting | Menunggu pihak lain / dokumen | Kuning `#FBBF24` |
 | IPR | In Progress | Sedang dikerjakan | Biru `#2563EB` |
 | HLD | On Hold | Ditahan sementara | Oranye `#F97316` |
+| VRF | Waiting Verification | Seluruh langkah selesai, menunggu pengesahan atasan | Teal `#0D9488` |
 | DON | Done | Selesai | Hijau `#16A34A` |
 | CAN | Cancelled | Dibatalkan | Merah `#DC2626` |
 
+Sembilan status. `VRF` ditambahkan 8 Desember 2026 atas hasil wawancara: pekerjaan tidak
+tuntas hanya karena langkahnya habis — ada berita acara dan pengesahan atasan.
+
 Transisi status yang legal, dan siapa yang boleh melakukannya, ditetapkan di Gate 1
-(spesifikasi business rule) sebelum implementasi.
+(spesifikasi business rule) sebelum implementasi. Lihat `business-rules.md` bagian C.
+
+> **Menunggu konfirmasi:** urutan `INT` (diinisiasi) dan `PLN` (direncanakan) dipertanyakan
+> oleh N1 pada lembar validasi. Bila urutannya berubah, tabel ini dan BR-12 ikut berubah.
 
 ## Peran Pengguna
 
@@ -73,6 +81,6 @@ Transisi status yang legal, dan siapa yang boleh melakukannya, ditetapkan di Gat
 |---|---|---|
 | Administrator | `ADMIN` | Kelola pengguna, data referensi, dan seluruh data transaksi |
 | Manager | `MANAGER` | Buat/ubah assignment di divisinya, tetapkan PIC, ubah status, lihat dashboard |
-| PIC | `PIC` | Lihat assignment yang ditugaskan kepadanya, perbarui status aktivitasnya |
+| PIC | `PIC` | Lihat assignment tempat ia PIC utama atau anggota, perbarui status aktivitas yang ditugaskan kepadanya |
 
 Matriks izin per aksi disusun di Gate 1.

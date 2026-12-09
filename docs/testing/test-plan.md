@@ -26,7 +26,7 @@ Memverifikasi bahwa implementasi menaati 51 aturan bisnis di `business-rules.md`
 | Nonaktif | 1 akun pengguna berstatus nonaktif (untuk TC-26, TC-30) |
 ---
 ## 4. Matriks Cakupan
-Total **42 test case** mencakup **43 aturan bisnis** yang diberi penanda uji. Aturan tanpa test case (BR-06, BR-16, BR-22, BR-31, BR-34a, BR-37, BR-47, BR-50) bersifat kebijakan atau tidak dapat diuji lewat antarmuka — diverifikasi dengan inspeksi kode.
+Total **45 test case** mencakup **48 aturan bisnis** yang diberi penanda uji. Aturan tanpa test case (BR-06, BR-16, BR-22, BR-31, BR-34a, BR-37, BR-47, BR-50, BR-55) bersifat kebijakan atau tidak dapat diuji lewat antarmuka — diverifikasi dengan inspeksi kode.
 | Modul | Jumlah TC |
 |---|---|
 | Validasi | 6 |
@@ -41,7 +41,9 @@ Total **42 test case** mencakup **43 aturan bisnis** yang diberi penanda uji. At
 | Activity | 2 |
 | Audit | 2 |
 | Master Data | 1 |
-| **Total** | **42** |
+| Multi-PIC | 1 |
+| Pengesahan | 1 |
+| **Total** | **45** |
 ---
 ## 5. Test Case
 Kolom **Status** diisi saat eksekusi: `Belum` → `Lulus` / `Gagal` / `Diblokir`.
@@ -63,8 +65,8 @@ Kolom **Status** diisi saat eksekusi: `Belum` → `Lulus` / `Gagal` / `Diblokir`
 | **TC-14** | BR-17 | Activity | Negatif | Langkah tidak boleh DON sebelum pendahulu selesai | Assignment dengan 2 activity; activity 1 = IPR | 1) Ubah activity 2 menjadi DON | 422 `PREDECESSOR_INCOMPLETE`; activity 2 tetap IPR | Belum |
 | **TC-15** | BR-18 | Activity | Positif | Langkah berikutnya boleh mulai saat pendahulu WTG | Activity 1 = WTG | 1) Ubah activity 2 menjadi IPR<br>2) Lalu coba ubah activity 2 menjadi DON | Langkah 1 berhasil (IPR diterima); langkah 2 ditolak karena pendahulu belum DON | Belum |
 | **TC-16** | BR-19 | Sinkronisasi | Positif | Assignment tanpa activity dikelola manual | Assignment baru tanpa activity | 1) Ubah status assignment menjadi IPR | Status berubah menjadi IPR dan tidak ditimpa otomatis oleh sistem | Belum |
-| **TC-17** | BR-20 | Sinkronisasi | Positif | Assignment otomatis DON saat semua activity DON | Assignment dengan 2 activity, keduanya IPR | 1) Selesaikan activity 1<br>2) Selesaikan activity 2 | Setelah langkah 1 assignment tetap IPR; setelah langkah 2 assignment otomatis DON | Belum |
-| **TC-18** | BR-21 | Sinkronisasi | Positif | Assignment kembali IPR saat activity dibuka ulang | Assignment DON dengan 2 activity DON | 1) Login Admin<br>2) Ubah satu activity DON→IPR dengan catatan alasan | Assignment otomatis kembali ke IPR; catatan tersimpan | Belum |
+| **TC-17** | BR-20 | Sinkronisasi | Positif | Assignment otomatis masuk `VRF` saat semua activity `DON` | Assignment dengan 2 activity, keduanya IPR | 1) Selesaikan activity 1<br>2) Selesaikan activity 2 | Setelah langkah 1 assignment tetap IPR; setelah langkah 2 assignment otomatis `VRF` — **bukan** `DON` | Belum |
+| **TC-18** | BR-21 | Sinkronisasi | Positif | Assignment kembali IPR saat activity dibuka ulang | Assignment `DON` dengan 2 activity `DON` | 1) Login Admin<br>2) Ubah satu activity `DON`→`IPR` dengan catatan alasan | Assignment otomatis kembali ke `IPR`; `verified_by`/`verified_at` dikosongkan dan perubahannya tercatat di `status_history` | Belum |
 | **TC-19** | BR-23 | Sinkronisasi | Positif | Semua activity CAN tidak membatalkan assignment otomatis | Assignment IPR dengan 2 activity | 1) Batalkan kedua activity | Status assignment tetap seperti sebelumnya; tidak otomatis menjadi CAN | Belum |
 | **TC-20** | BR-24 | Audit | Positif | Perubahan otomatis ditandai SYSTEM | Assignment dengan 1 activity IPR | 1) Selesaikan activity sehingga assignment otomatis DON<br>2) Periksa `status_history` | Baris riwayat assignment memiliki `by = SYSTEM`, berbeda dari tindakan pengguna | Belum |
 | **TC-21** | BR-25 | Soft Delete | Positif | Hapus berarti menonaktifkan, bukan menghapus | Satu assignment | 1) Klik Hapus<br>2) Periksa tabel `assignments` | Baris masih ada; `is_active = 0`; tidak ada baris yang hilang dari DB | Belum |
@@ -77,7 +79,7 @@ Kolom **Status** diisi saat eksekusi: `Belum` → `Lulus` / `Gagal` / `Diblokir`
 | **TC-28** | BR-33 | Validasi | Negatif | Batas panjang teks ditegakkan | — | 1) Isi `title` 4 karakter lalu simpan<br>2) Ulangi dengan 151 karakter<br>3) Ulangi dengan 5 dan 150 | Percobaan 1 dan 2 ditolak 422; percobaan 3 diterima | Belum |
 | **TC-29** | BR-34 | Validasi | Negatif | Deadline lampau ditolak saat membuat, diizinkan saat mengubah | — | 1) Buat assignment dengan deadline kemarin<br>2) Ubah assignment yang ada menjadi deadline kemarin | Pembuatan ditolak 422; pengubahan diterima | Belum |
 | **TC-30** | BR-35 | Validasi | Negatif | PIC harus pengguna aktif | Satu pengguna nonaktif | 1) `POST /api/assignments` dengan `pic_id` pengguna nonaktif | 422 `PIC_INACTIVE` | Belum |
-| **TC-31** | BR-36 | RBAC | Negatif | Manager tidak dapat menetapkan PIC dari divisi lain | Manager divisi A; PIC di divisi B | 1) Buat assignment dengan PIC divisi B | 403 `PIC_OUT_OF_DIVISION` | Belum |
+| **TC-31** | BR-36 | RBAC | Negatif | Manager tidak dapat menetapkan PIC dari divisi lain | Manager divisi A; PIC di divisi B | 1) Buat assignment untuk divisinya dengan `pic_id` dari divisi B | 403 `PIC_OUT_OF_DIVISION`; assignment tidak tersimpan | Belum |
 | **TC-32** | BR-38 | Validasi | Positif | Validasi server berjalan tanpa UI | Token sesi valid | 1) Kirim `POST` langsung ke API dengan body tidak valid (melewati form) | 422 dari server; validasi tidak hanya di klien | Belum |
 | **TC-33** | BR-39 | Perhitungan | Positif | Overdue dihitung dari deadline dan status | Assignment A deadline kemarin status IPR; assignment B deadline kemarin status DON | 1) Buka daftar<br>2) Buka dashboard | A ditandai overdue di daftar dan dihitung di KPI; B tidak dihitung | Belum |
 | **TC-34** | BR-40 | Perhitungan | Positif | Cycle time dihitung dari created_at sampai DON | Assignment dibuat 5 hari lalu, kini DON | 1) Buka dashboard bagian cycle time | Nilai 5 hari; assignment non-DON tidak masuk perhitungan | Belum |
@@ -86,9 +88,12 @@ Kolom **Status** diisi saat eksekusi: `Belum` → `Lulus` / `Gagal` / `Diblokir`
 | **TC-37** | BR-43 | Perhitungan | Positif | Beban PIC dihitung dari activity aktif | Data seed | 1) Hitung manual activity aktif non-DON/CAN per PIC<br>2) Bandingkan dengan dashboard | Angka sama; activity nonaktif tidak dihitung | Belum |
 | **TC-38** | BR-44 | RBAC | Negatif | Endpoint terlindungi tanpa UI | Login sebagai PIC | 1) `GET /api/users` langsung dari klien HTTP | 403; bukan hanya menu yang disembunyikan | Belum |
 | **TC-39** | BR-45 | RBAC | Negatif | Cakupan divisi tidak dapat dimanipulasi lewat parameter | Login sebagai Manager divisi A | 1) `GET /api/assignments?division_id=<divisi B>` | 403, atau hasil tetap terfilter ke divisi A — tidak pernah menampilkan data divisi B | Belum |
-| **TC-40** | BR-46 | RBAC | Negatif | PIC tidak dapat mengubah activity milik orang lain | PIC A; activity milik PIC B | 1) `PATCH /api/activities/{id}` sebagai PIC A | 403 `NOT_OWNER` | Belum |
+| **TC-40** | BR-46, BR-53 | RBAC | Negatif | PIC tidak dapat mengubah activity milik orang lain, tetapi boleh mengubah miliknya sebagai anggota | PIC A; activity milik PIC B di assignment yang sama | 1) `PATCH /api/activities/{id}` milik PIC B sebagai PIC A<br>2) Ulangi untuk activity miliknya sendiri | Langkah 1 → 403 `NOT_OWNER`; langkah 2 → berhasil | Belum |
 | **TC-41** | BR-48 | Konkurensi | Positif | Transaksi rollback penuh saat gagal di tengah | Akses ke API | 1) Kirim `POST /api/assignments` dengan `pic_id` valid tetapi memicu error setelah insert (mis. paksa error di server)<br>2) Cek DB | Tidak ada baris assignment tersimpan; tidak ada kode yang terpakai | Belum |
 | **TC-42** | BR-49 | Konkurensi | Negatif | Bentrok kode ditangani dengan retry atau pesan jelas | Dua request pembuatan bersamaan | 1) Kirim 2 `POST /api/assignments` serentak<br>2) Periksa kode yang dihasilkan | Kedua request berhasil dengan kode berbeda, atau satu mendapat 409 dengan pesan yang bisa dibaca pengguna | Belum |
+| **TC-43** | BR-51 | Pengesahan | Positif | Assignment hanya menjadi `DON` lewat pengesahan | Assignment berstatus `VRF` | 1) Login Manager<br>2) Set status `DON` dengan catatan<br>3) Periksa kolom `verified_by`, `verified_at` | Status menjadi `DON`; kedua kolom terisi; percobaan oleh PIC ditolak 403 | Belum |
+| **TC-44** | BR-52, BR-35 | Multi-PIC | Positif | Menambah dan melepas anggota assignment | Assignment dengan PIC utama; 2 pengguna aktif lain | 1) Tambah 2 anggota<br>2) Tambah anggota yang sama dua kali<br>3) Lepas satu anggota | Langkah 1 berhasil; langkah 2 ditolak 409 (unique); langkah 3 berhasil; PIC utama tidak dapat didaftarkan sebagai anggota | Belum |
+| **TC-45** | BR-54 | RBAC | Positif | Anggota proyek dari divisi lain dapat melihat, tetapi tidak mengubah | Manager divisi A menjadi anggota assignment divisi B | 1) Buka daftar sebagai Manager A<br>2) Coba ubah metadata assignment divisi B tersebut | Langkah 1: assignment divisi B tampil; langkah 2: 403 | Belum |
 
 ---
 ## 6. Kriteria Lulus
@@ -116,6 +121,6 @@ UAT berbeda dari test case di atas: UAT menguji **kegunaan** untuk peran tertent
 | Item | Status |
 |---|---|
 | Test plan | Selesai |
-| Test case (42) | Selesai disusun |
+| Test case (45) | Selesai disusun |
 | Eksekusi | Belum — mulai Sprint 1 |
 | UAT | Belum — Gate 5 |

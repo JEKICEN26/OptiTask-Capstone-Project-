@@ -52,7 +52,7 @@ dua request paralel.
 
 | ID | Aturan | Uji |
 |---|---|---|
-| **BR-12** | Delapan status tetap: `NST, INT, PLN, WTG, IPR, HLD, DON, CAN`. Tidak ada status kustom. | TC-10 |
+| **BR-12** | Sembilan status tetap: `NST, INT, PLN, WTG, IPR, HLD, VRF, DON, CAN`. Tidak ada status kustom. `VRF` (Menunggu Verifikasi) ditambahkan 8 Des 2026 atas hasil wawancara N1/N2 — pekerjaan tidak tuntas hanya karena langkahnya habis. | TC-10 |
 | **BR-13** | Status awal setiap assignment dan activity baru = `NST`. | TC-11 |
 | **BR-14** | `WAJIB` Transisi di luar tabel C.2 ditolak `422 ILLEGAL_TRANSITION` beserta status asal dan tujuan. | TC-12 |
 | **BR-15** | `WAJIB` Setiap perubahan status menulis satu baris `status_history` (entity, entity_id, from, to, by, at, note). Tidak ada perubahan status tanpa jejak. | TC-13 |
@@ -69,9 +69,12 @@ dua request paralel.
 | `IPR` | `WTG` | Manager, Admin, PIC (activity-nya) | `note` wajib diisi (alasan menunggu) |
 | `IPR` | `HLD` | Manager, Admin | `note` wajib diisi |
 | `HLD` | `IPR` | Manager, Admin | — |
-| `IPR` | `DON` | Manager, Admin, PIC (activity-nya) | Activity: semua langkah sebelumnya harus `DON` |
+| `IPR` | `DON` | Manager, Admin, PIC (activity-nya) | **Activity saja.** Untuk assignment gunakan `VRF` |
+| `IPR` | `VRF` | Sistem (otomatis, BR-20) atau Manager/Admin | Assignment dengan ≥ 1 activity aktif dan **seluruh** activity aktifnya `DON` |
+| `VRF` | `DON` | Manager, Admin | Pengesahan. Mengisi `verified_by`, `verified_at`; `verification_note` opsional; `document_url` opsional (berita acara) |
+| `VRF` | `IPR` | Manager, Admin | Ada activity baru atau activity dibuka ulang |
 | `DON` | `IPR` | **Admin saja** | `note` wajib diisi (alasan dibuka ulang) |
-| `NST`,`INT`,`PLN`,`WTG`,`IPR`,`HLD` | `CAN` | Manager, Admin | `note` wajib diisi |
+| `NST`,`INT`,`PLN`,`WTG`,`IPR`,`HLD`,`VRF` | `CAN` | Manager, Admin | `note` wajib diisi |
 | `DON` | `CAN` | — | **Dilarang.** Assignment yang sudah selesai tidak boleh dibatalkan |
 | `CAN` | * | — | **Final.** Tidak ada transisi keluar dari `CAN` |
 
@@ -88,7 +91,9 @@ stateDiagram-v2
     IPR --> WTG
     IPR --> HLD
     HLD --> IPR
-    IPR --> DON
+    IPR --> VRF : semua activity DON
+    VRF --> DON : pengesahan atasan
+    VRF --> IPR : activity dibuka ulang
     DON --> IPR : reopen (Admin, wajib note)
     NST --> CAN
     INT --> CAN
@@ -96,6 +101,7 @@ stateDiagram-v2
     WTG --> CAN
     IPR --> CAN
     HLD --> CAN
+    VRF --> CAN
     DON --> [*]
     CAN --> [*]
 ```
@@ -120,8 +126,8 @@ semua langkah tuntas.
 | ID | Aturan | Uji |
 |---|---|---|
 | **BR-19** | Assignment **tanpa activity aktif** → status dikelola manual oleh Manager/Admin. Sinkronisasi tidak berjalan. | TC-16 |
-| **BR-20** | `WAJIB` Assignment dengan ≥ 1 activity aktif otomatis menjadi `DON` ketika **seluruh** activity aktifnya berstatus `DON`. | TC-17 |
-| **BR-21** | `WAJIB` Bila satu activity berubah dari `DON` ke status lain, assignment otomatis kembali ke `IPR`. | TC-18 |
+| **BR-20** | `WAJIB` Assignment dengan ≥ 1 activity aktif otomatis menjadi **`VRF`** (bukan `DON`) ketika **seluruh** activity aktifnya berstatus `DON`. Penetapan `DON` hanya lewat pengesahan (BR-51). | TC-17 |
+| **BR-21** | `WAJIB` Bila satu activity berubah dari `DON` ke status lain, assignment otomatis kembali ke `IPR` — baik dari `VRF` maupun dari `DON`. Bila dari `DON`, `verified_by`/`verified_at` dikosongkan dan dicatat di `status_history`. | TC-18 |
 | **BR-22** | Sinkronisasi berjalan **di dalam transaksi** perubahan activity — bukan cron, bukan trigger database. | — |
 | **BR-23** | Semua activity `CAN` **tidak** membuat assignment otomatis `CAN`; status assignment harus diputuskan manual. Alasan: pembatalan adalah keputusan bisnis, bukan turunan aritmetika. | TC-19 |
 | **BR-24** | Sinkronisasi menulis `status_history` dengan `by = SYSTEM` agar jejaknya bisa dibedakan dari tindakan manusia. | TC-20 |
@@ -146,13 +152,13 @@ semua langkah tuntas.
 
 | ID | Aturan | Uji |
 |---|---|---|
-| **BR-32** | Wajib isi assignment: `title`, `division_id`, `pic_id`, `type_id`, `deadline`. Wajib isi activity: `detail`, `pic_id`. | TC-27 |
+| **BR-32** | Wajib isi assignment: `title`, `division_id`, `pic_id` (penanggung jawab **utama**), `type_id`, `deadline`. Wajib isi activity: `detail`, `pic_id`. Anggota tambahan bersifat opsional (BR-52). | TC-27 |
 | **BR-33** | `title` 5–150 karakter; `detail` activity 5–500 karakter; `notes` maks 1000 karakter. | TC-28 |
 | **BR-34** | `deadline` saat **pembuatan** tidak boleh lebih awal dari hari ini (zona waktu Asia/Jakarta). Saat **pengubahan**, tanggal lampau diizinkan (untuk koreksi). | TC-29 |
 | **BR-34a** | Pengecualian BR-34: data yang dimuat lewat `prisma/seed.ts` (data sintetis historis) tidak melewati validasi ini. | — |
-| **BR-35** | `pic_id` harus merujuk pengguna dengan `is_active = true`. | TC-30 |
+| **BR-35** | `pic_id` dan setiap `member_id` harus merujuk pengguna dengan `is_active = true`. | TC-30 |
 | **BR-36** | Manager hanya boleh menetapkan PIC dari divisinya sendiri; Admin bebas. Pelanggaran → `403 PIC_OUT_OF_DIVISION`. | TC-31 |
-| **BR-37** | `recurrence_id` opsional; bila kosong diperlakukan sebagai "sekali jalan". | — |
+| **BR-37** | **Ditunda ke v2.** Kolom `recurrence_id` tidak dibuat di v1. Yang berulang di lapangan adalah *laporan* berkala, bukan pekerjaan (wawancara N2). Diganti laporan mingguan/bulanan di `docs/kpi.md`. | — |
 | **BR-38** | Semua input divalidasi di server dengan skema Zod yang sama dengan tipe TypeScript. Validasi klien hanya untuk UX. | TC-32 |
 
 ---
@@ -178,7 +184,7 @@ sumber kebenaran; `kpi.md` hanya menyajikan.
 
 | Aksi | Admin | Manager | PIC |
 |---|---|---|---|
-| Melihat daftar assignment | Semua | Divisi sendiri | Hanya yang `pic_id` = dirinya |
+| Melihat daftar assignment | Semua | Divisi sendiri **+ assignment tempat ia PIC/anggota** | Assignment tempat ia PIC utama atau anggota |
 | Membuat assignment | ✔ | ✔ (divisi sendiri) | ✘ |
 | Mengubah metadata assignment | ✔ | ✔ (divisi sendiri) | ✘ |
 | Mengubah status **assignment** | ✔ | ✔ (divisi sendiri) | ✘ |
@@ -188,7 +194,7 @@ sumber kebenaran; `kpi.md` hanya menyajikan.
 | Menonaktifkan assignment/activity | ✔ | ✔ (divisi sendiri) | ✘ |
 | Mengelola data referensi (divisi, jenis, recurrence, status) | ✔ | ✘ | ✘ |
 | Mengelola pengguna & peran | ✔ | ✘ | ✘ |
-| Melihat dashboard | Semua divisi | Divisi sendiri | Miliknya |
+| Melihat dashboard | Semua divisi | Divisi sendiri + proyek yang diikuti | Miliknya |
 | Melihat data nonaktif | ✔ | ✘ | ✘ |
 
 ### H.2 Aturan penegakan
@@ -196,7 +202,7 @@ sumber kebenaran; `kpi.md` hanya menyajikan.
 | ID | Aturan | Uji |
 |---|---|---|
 | **BR-44** | `WAJIB` Otorisasi diperiksa di setiap endpoint, bukan hanya dengan menyembunyikan menu. Endpoint tanpa pemeriksaan peran → `401`/`403`. | TC-38 |
-| **BR-45** | Cakupan "divisi sendiri" ditentukan dari `users.division_id` pada sesi, bukan dari parameter request. | TC-39 |
+| **BR-45** | Dua cakupan berbeda: **baca** ditentukan dari keanggotaan (`pic_id` atau `assignment_members`); **ubah** ditentukan dari `users.division_id` pada sesi. Keduanya diambil dari sesi, tidak pernah dari parameter request. | TC-39, TC-45 |
 | **BR-46** | PIC yang mencoba mengubah activity milik orang lain → `403 NOT_OWNER`. | TC-40 |
 | **BR-47** | Satu pengguna memiliki tepat satu peran di v1. Multi-peran tidak didukung. | — |
 
@@ -223,6 +229,38 @@ sebelum dikunci di kode:
 | 2 | Apakah semua activity `CAN` membuat assignment otomatis `CAN`? | **Tidak** (BR-23) | Pembatalan adalah keputusan manajerial, bukan aritmetika |
 | 3 | Apakah PIC boleh memindahkan status assignment? | **Tidak**, hanya activity miliknya (H.1) | Menjaga agar status induk mencerminkan keputusan manajer |
 | 4 | Apakah langkah berikutnya boleh dimulai saat pendahulunya `WTG`? | **Boleh**, selama pendahulu bukan `NST` (BR-18) | Menunggu pihak ketiga sering tidak memblokir pekerjaan lain |
+
+### J.1 Keputusan yang sudah diambil (8 Desember 2026)
+
+| # | Keputusan | Pilihan | Alasan |
+|---|---|---|---|
+| 1 | Model multi-penanggung jawab | **PIC utama + tabel anggota** (bukan tabel penghubung penuh) | Sesuai kenyataan: satu orang bertanggung jawab, sisanya anggota; lebih murah 1 hari |
+| 2 | Pengesahan penyelesaian | **Status ke-9 `VRF`** (bukan kolom tersembunyi) | Status eksplisit lebih mudah dijelaskan saat sidang dan diuji |
+| 3 | Cakupan visibilitas | **Seluruh anggota proyek**, bukan seluruh perusahaan | "Tim" di lapangan berarti orang yang terlibat, bukan satu perusahaan |
+| 4 | Pekerjaan berulang | **Ditunda ke v2** | Yang berulang adalah laporan, bukan pekerjaan |
+
+Empat keputusan ini membatalkan asumsi awal dan sudah diterapkan pada BR-20, BR-21, BR-32,
+BR-37, BR-45, H.1, dan BR-51 sampai BR-55.
+
+---
+
+## K. Aturan Tambahan Hasil Validasi (8 Desember 2026)
+
+Ditambahkan setelah wawancara N1/N2 dan lembar validasi N1. Sumber setiap aturan dicatat
+agar dapat ditelusuri.
+
+| ID | Aturan | Sumber | Uji |
+|---|---|---|---|
+| **BR-51** | `WAJIB` Perpindahan `VRF` → `DON` hanya lewat pengesahan oleh Manager atau Admin. Sistem mengisi `verified_by` dan `verified_at`; `verification_note` dan `document_url` opsional. Tidak ada jalur lain menuju `DON` untuk assignment. | N1 #10, N2 (berita acara) | TC-43 |
+| **BR-52** | Assignment punya **satu penanggung jawab utama** (`pic_id`, wajib) dan **nol atau lebih anggota** lewat tabel `assignment_members` (`assignment_id`, `user_id`, `added_by`, `added_at`). Unique gabungan `(assignment_id, user_id)`; PIC utama tidak boleh didaftarkan ganda sebagai anggota. | N1 #2–#3, N2 Q9 | TC-44 |
+| **BR-53** | Anggota assignment mendapat **akses baca** dan boleh mengubah status **activity** yang ditugaskan kepadanya, tetapi tidak boleh mengubah metadata assignment atau status assignment. Activity tetap punya **satu** PIC. | N1 #18, kesederhanaan v1 | TC-40 |
+| **BR-54** | Cakupan baca = keanggotaan proyek, bukan divisi. Manager dapat melihat assignment divisi lain bila ia terdaftar sebagai anggota, tetapi tetap tidak dapat mengubahnya. | N1 #20, N1/N2 Q5 | TC-45 |
+| **BR-55** | Dokumen penyelesaian disimpan sebagai **tautan** (`document_url`, maks 500 karakter), bukan unggahan berkas. Unggahan berkas masuk roadmap v2. | N1 (dokumen diunggah ke proyek) | — |
+
+**Catatan urutan status:** N1 mempertanyakan apakah `INT` (diinisiasi) atau `PLN`
+(direncanakan) yang lebih dulu, dan apakah keduanya perlu ada. **Belum diubah** — menunggu
+konfirmasi. Bila hasilnya urutan berubah, yang terdampak: tabel C.2, diagram C.2,
+`glossary.md`, TC-10, dan seed data.
 
 ---
 

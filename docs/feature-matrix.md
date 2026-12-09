@@ -25,10 +25,10 @@ Jangan hapus baris; ubah keputusan dan tulis alasannya bila berubah.
 
 | Keputusan | Jumlah |
 |---|---|
-| Adopt | 9 |
-| Adapt | 11 |
-| Drop | 7 |
-| **Total** | **27** |
+| Adopt | 4 |
+| Adapt | 18 |
+| Drop | 18 |
+| **Total** | **40** |
 
 ## 2. Matriks
 
@@ -78,7 +78,7 @@ Jangan hapus baris; ubah keputusan dan tulis alasannya bila berubah.
 | Fitur | Di Jira | Keputusan | Wujud di OptiTask | Alasan | Sprint |
 |---|---|---|---|---|---|
 | Komentar | Thread komentar per issue | **Drop** v1 | — (roadmap v2) | Bukan inti; menambah 1 tabel + moderasi + notifikasi | v2 |
-| Lampiran | Attachment | **Drop** v1 | — | Butuh storage, validasi tipe file, dan pemindaian ukuran | v2 |
+| Lampiran | Attachment | **Adapt** | Kolom `document_url` (tautan berita acara / dokumen revisi), bukan unggah berkas | Wawancara N1: dokumen penyelesaian diunggah ke proyek. Unggah berkas penuh ditunda ke v2 karena butuh storage | 2 |
 | @mention | Mention pengguna | **Drop** | — | Bergantung pada notifikasi dan komentar | — |
 | Notifikasi email | Email / in-app | **Drop** v1 | Indikator visual overdue di daftar dan dashboard | Email butuh SMTP, template, dan antrean kirim | v2 |
 | Watcher | Ikuti issue | **Drop** | — | — | — |
@@ -121,6 +121,8 @@ Daftar ini wajib disebut saat sidang bila ditanya "kenapa tidak ada X":
 8. Hard delete melalui UI
 9. SSO / SAML / 2FA
 10. Aplikasi mobile
+11. Pekerjaan berulang otomatis (recurrence) — yang berulang di lapangan adalah laporan, bukan pekerjaan
+12. Unggah berkas lampiran (v1 memakai tautan dokumen)
 
 ## 4. Fitur Pembeda (tidak ada padanannya di referensi)
 
