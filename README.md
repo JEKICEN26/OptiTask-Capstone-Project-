@@ -127,6 +127,18 @@ tersambung"*, berarti langkah 3 belum berhasil.
 `optitask`, lalu ubah `DATABASE_URL` di `.env` (mis. `mysql://root@127.0.0.1:3306/optitask`).
 Bila port 3306 sudah terpakai, ubah pemetaan port di `docker-compose.yml`.
 
+**Bila memakai Docker (disarankan):** Docker Desktop membutuhkan WSL 2. Bila `wsl --status`
+melaporkan WSL belum terpasang, jalankan di PowerShell sebagai Administrator:
+
+```powershell
+wsl --install            # lalu restart
+winget install -e --id Docker.DockerDesktop
+```
+
+Setelah Docker Desktop berjalan, `docker compose up -d` akan menyalakan MySQL di port 3306
+sesuai `.env.example`. Bila port 3306 sudah dipakai MySQL lain (Laragon/XAMPP), ubah pemetaan
+menjadi `"3307:3306"` di `docker-compose.yml` dan sesuaikan `DATABASE_URL`.
+
 **Perintah lain:**
 
 ```bash
