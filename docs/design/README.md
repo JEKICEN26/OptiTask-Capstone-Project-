@@ -8,7 +8,7 @@ dulu, baru di kode.
 
 | Berkas | Kegunaan |
 |---|---|
-| `gate3-optitask.figcraft` | Berkas desain FigCraft, 11 frame |
+| `optitask-gate3.figcraft` | Berkas desain FigCraft, 11 frame |
 | `prototype.html` | Prototipe interaktif, satu berkas, tanpa dependensi |
 | `preview/*.png` | Render tiap frame untuk lampiran laporan / TOR |
 | `../../tools/design/generate_design.py` | Skrip pembangun berkas FigCraft (bisa dijalankan ulang) |
@@ -19,7 +19,7 @@ Desain (butuh FigCraft):
 
 ```powershell
 & "C:\Program Files\ArtCraft\FigCraft\figcraft.exe" `
-  "C:\Users\Acer\optitask\docs\design\gate3-optitask.figcraft" --control 7979
+  "C:\Users\Acer\optitask\docs\design\optitask-gate3.figcraft" --control 7979
 ```
 
 Prototipe (cukup peramban, klik dua kali berkasnya):
@@ -69,7 +69,45 @@ Token ini juga sudah tertanam di `src/app/globals.css` sebagai CSS variable dan
 `--color-*` Tailwind, serta di `src/lib/status.ts` untuk badge. Kalau salah satu
 berubah, ubah ketiganya (FigCraft, `globals.css`, `status.ts`) dalam satu commit.
 
-## Prototipe
+## Prototipe di FigCraft
+
+Alur klik terpasang **di dalam berkas desain**, bukan hanya di HTML: 22 hotspot
+transparan dengan interaksi `onClick → Navigate` dan tiga titik mulai alur.
+
+| Frame asal | Area klik | Menuju |
+|---|---|---|
+| 01 Login | tombol `Masuk` | 02 Daftar |
+| 02 Daftar | `Penugasan baru` | 04 Modal Form |
+| 02 Daftar | baris tabel pertama | 03 Detail |
+| 02 Daftar | nav `Data Referensi` / `Dashboard` | 05 / 06 |
+| 03 Detail | `Sahkan penyelesaian (VRF → DON)` | 07 Ubah Status |
+| 03 Detail | nav `Penugasan` / `Data Referensi` / `Dashboard` | 02 / 05 / 06 |
+| 04 Modal Form | `Simpan` / `Batal` | 02 Daftar |
+| 05 Data Referensi | nav `Penugasan` / `Dashboard` | 02 / 06 |
+| 06 Dashboard | nav `Penugasan` / `Data Referensi` | 02 / 05 |
+| 07 Ubah Status | `Simpan` / `Batal` | 03 Detail |
+| 09 Mobile Daftar | kartu pertama / `+ Baru` | 10 Mobile Detail / 04 |
+| 10 Mobile Detail | `← Penugasan` / `Sahkan penyelesaian` | 09 / 07 |
+
+Frame **08 Empty / Loading / Error** sengaja tanpa tautan: ia rujukan keadaan,
+bukan layar yang dicapai lewat klik.
+
+Cara menjalankan:
+
+1. Buka `optitask-gate3.figcraft` di FigCraft.
+2. `Alt+9` membuka panel Prototype, `Shift+Space` pratinjau mengambang,
+   `Alt+Cmd+Enter` presentasi layar penuh.
+3. Pilih titik mulai: **Alur utama** (Login), **Alur penugasan** (Daftar),
+   **Alur mobile** (Mobile Daftar).
+
+> Hotspot dinamai `hotspot · …` dengan opasitas 0. Jangan dihapus saat merapikan
+> kanvas — tautan prototipe ikut hilang.
+
+`tools/design/generate_design.py` hanya membangun frame dan isinya. Menjalankan
+ulang skrip itu menimpa berkas dan **menghapus seluruh tautan prototipe**;
+pasang ulang lewat panel Prototype mengikuti tabel di atas.
+
+## Prototipe HTML
 
 `prototype.html` memuat data sintetis di dalam berkas (tidak memanggil API),
 tujuannya untuk menyepakati perilaku sebelum menulis kode.
