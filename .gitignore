@@ -36,3 +36,8 @@ test-results/
 
 # Local-only guardrail list (forbidden strings used by the pre-commit check)
 .cleanroom-terms.local
+
+# Next.js / Vercel
+.vercel
+*.tsbuildinfo
+next-env.d.ts

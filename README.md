@@ -93,14 +93,47 @@ optitask/
 
 ## Menjalankan Proyek
 
-Belum tersedia — aplikasi dibangun pada Sprint 0 setelah gate pra-pengembangan lulus.
-
-Saat inisialisasi Next.js, scaffold di direktori sementara lalu gabungkan, agar `docs/`
-tidak dianggap konflik oleh `create-next-app`:
+Prasyarat: Node.js 20+ dan MySQL 8 (lewat Docker, atau MySQL lokal seperti Laragon/XAMPP).
 
 ```bash
-npx create-next-app@latest ../optitask-scaffold --ts --tailwind --app --eslint
-# pindahkan isi scaffold ke root repo ini, pertahankan folder docs/
+# 1. Dependensi
+npm install
+
+# 2. Konfigurasi
+cp .env.example .env          # lalu sesuaikan DATABASE_URL bila perlu
+
+# 3. Basis data
+docker compose up -d          # atau jalankan MySQL lokal Anda
+npx prisma migrate dev        # membuat tabel
+npx prisma db seed            # mengisi data sintetis
+
+# 4. Jalankan
+npm run dev -- -p 3100        # port 3000 dipakai layanan lain di mesin ini
+```
+
+Buka http://localhost:3100 — halaman status akan menampilkan jumlah divisi, pengguna,
+penugasan, dan aktivitas beserta sebaran status. Bila muncul pesan *"Basis data belum
+tersambung"*, berarti langkah 3 belum berhasil.
+
+**Akun contoh (semua kata sandi `password123`):**
+
+| Peran | E-mail |
+|---|---|
+| Admin | `ayu@example.com` |
+| Manager | `bagas@example.com`, `citra@example.com` |
+| PIC | `damar@example.com`, `elang@example.com`, `farah@example.com` |
+
+**Memakai MySQL lokal (tanpa Docker):** jalankan MySQL dari Laragon/XAMPP, buat basis data
+`optitask`, lalu ubah `DATABASE_URL` di `.env` (mis. `mysql://root@127.0.0.1:3306/optitask`).
+Bila port 3306 sudah terpakai, ubah pemetaan port di `docker-compose.yml`.
+
+**Perintah lain:**
+
+```bash
+npm run build       # build produksi + typecheck
+npm run typecheck   # tsc --noEmit
+npm run lint        # eslint
+npx prisma studio   # jelajahi data
 ```
 
 ## Indeks Dokumentasi

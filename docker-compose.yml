@@ -1,0 +1,35 @@
+# Basis data lokal untuk OptiTask.
+# Jalankan: docker compose up -d
+# Hentikan: docker compose down          (data tetap)
+# Hapus total: docker compose down -v    (data hilang)
+#
+# Port host 3306 dipakai agar cocok dengan DATABASE_URL di .env.example.
+# Bila 3306 sudah terpakai (mis. Laragon/XAMPP), ubah "3306:3306" menjadi
+# "3307:3306" dan sesuaikan port di DATABASE_URL.
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: optitask-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: optitask
+      MYSQL_USER: optitask
+      MYSQL_PASSWORD: optitask
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+07:00
+    ports:
+      - "3306:3306"
+    volumes:
+      - optitask_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uoptitask", "-poptitask"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  optitask_mysql:
