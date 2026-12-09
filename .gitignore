@@ -41,3 +41,7 @@ test-results/
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# artefak sementara pembangun desain
+docs/design/.build/
+*.tmp
