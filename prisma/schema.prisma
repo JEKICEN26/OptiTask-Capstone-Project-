@@ -1,0 +1,225 @@
+// OptiTask — skema basis data (MySQL)
+// Sumber kebenaran struktur data. Setiap model/kolom merujuk aturan bisnis di docs/business-rules.md.
+// Konvensi: nama tabel & kolom snake_case; label UI tetap Bahasa Indonesia (lihat docs/glossary.md).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------- enum
+
+/// BR-12: sembilan status tetap. Enum dipakai (bukan tabel) agar status kustom
+/// tidak mungkin dibuat lewat aplikasi.
+enum StatusCode {
+  NST // Not Started
+  INT // Initiated
+  PLN // Planning
+  WTG // Waiting
+  IPR // In Progress
+  HLD // On Hold
+  VRF // Waiting Verification (BR-51)
+  DON // Done
+  CAN // Cancelled
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  PIC
+}
+
+/// BR-27/BR-28: alasan penonaktifan, agar reaktivasi induk tidak menghidupkan
+/// anak yang dihapus manual.
+enum InactiveReason {
+  MANUAL
+  PARENT
+}
+
+enum EntityType {
+  ASSIGNMENT
+  ACTIVITY
+}
+
+/// BR-24: membedakan tindakan manusia dari sinkronisasi sistem.
+enum ActorType {
+  USER
+  SYSTEM
+}
+
+// ---------------------------------------------------------------- master
+
+model Division {
+  id              Int             @id @default(autoincrement())
+  name            String          @unique @db.VarChar(100)
+  code            String?         @unique @db.VarChar(20)
+  is_active       Boolean         @default(true)
+  inactive_reason InactiveReason?
+  created_at      DateTime        @default(now())
+  updated_at      DateTime        @updatedAt
+
+  users       User[]
+  assignments Assignment[]
+  activities  Activity[]
+
+  @@index([is_active])
+  @@map("divisions")
+}
+
+model User {
+  id              Int             @id @default(autoincrement())
+  name            String          @db.VarChar(100)
+  email           String          @unique @db.VarChar(150)
+  password_hash   String          @db.VarChar(255)
+  role            UserRole
+  division_id     Int
+  is_active       Boolean         @default(true)
+  inactive_reason InactiveReason?
+  created_at      DateTime        @default(now())
+  updated_at      DateTime        @updatedAt
+
+  division Division @relation(fields: [division_id], references: [id], onDelete: Restrict)
+
+  assignments_as_pic Assignment[]       @relation("AssignmentPic")
+  assignments_verified Assignment[]     @relation("AssignmentVerifier")
+  assignments_created Assignment[]      @relation("AssignmentCreator")
+  assignments_updated Assignment[]      @relation("AssignmentUpdater")
+  memberships         AssignmentMember[]
+  activities_as_pic   Activity[]        @relation("ActivityPic")
+  history_entries     StatusHistory[]
+
+  @@index([division_id, is_active])
+  @@index([role])
+  @@map("users")
+}
+
+model AssignmentType {
+  id              Int             @id @default(autoincrement())
+  name            String          @unique @db.VarChar(100)
+  description     String?         @db.VarChar(255)
+  is_active       Boolean         @default(true)
+  inactive_reason InactiveReason?
+  created_at      DateTime        @default(now())
+  updated_at      DateTime        @updatedAt
+
+  assignments Assignment[]
+
+  @@map("assignment_types")
+}
+
+// ---------------------------------------------------------------- transaksi
+
+model Assignment {
+  /// BR-01/BR-02: kode bisnis diturunkan dari primary key, bukan diisi pengguna.
+  /// Alur simpan (satu transaksi): create dengan assignment_code = null -> update
+  /// menjadi `ASG-` + padStart(id,5,'0'). Nullable karena id belum ada saat insert;
+  /// UNIQUE pada MySQL mengizinkan banyak NULL, jadi aman.
+  id                Int             @id @default(autoincrement())
+  assignment_code   String?         @unique @db.VarChar(12)
+  title             String          @db.VarChar(150)
+  division_id       Int
+  pic_id            Int
+  type_id           Int
+  status            StatusCode      @default(NST)
+  deadline          DateTime        @db.Date
+  notes             String?         @db.VarChar(1000)
+  /// BR-55: tautan berita acara / dokumen revisi. Unggah berkas masuk v2.
+  document_url      String?         @db.VarChar(500)
+  /// BR-51: jejak pengesahan VRF -> DON.
+  verified_by       Int?
+  verified_at       DateTime?
+  verification_note String?         @db.VarChar(500)
+  is_active         Boolean         @default(true)
+  inactive_reason   InactiveReason?
+  created_by        Int?
+  updated_by        Int?
+  created_at        DateTime        @default(now())
+  updated_at        DateTime        @updatedAt
+
+  division    Division         @relation(fields: [division_id], references: [id], onDelete: Restrict)
+  pic         User             @relation("AssignmentPic", fields: [pic_id], references: [id], onDelete: Restrict)
+  type        AssignmentType   @relation(fields: [type_id], references: [id], onDelete: Restrict)
+  verifier    User?            @relation("AssignmentVerifier", fields: [verified_by], references: [id], onDelete: SetNull)
+  creator     User?            @relation("AssignmentCreator", fields: [created_by], references: [id], onDelete: SetNull)
+  updater     User?            @relation("AssignmentUpdater", fields: [updated_by], references: [id], onDelete: SetNull)
+
+  activities Activity[]
+  members    AssignmentMember[]
+
+  /// Kolom filter yang benar-benar dipakai (BR-26, FR-10).
+  @@index([division_id, status, is_active])
+  @@index([pic_id, is_active])
+  @@index([status, deadline])
+  @@index([deadline, is_active])
+  @@index([type_id])
+  @@map("assignments")
+}
+
+model Activity {
+  /// Sama seperti Assignment: kode diturunkan dari id dalam transaksi.
+  id              Int             @id @default(autoincrement())
+  activity_code   String?         @unique @db.VarChar(12)
+  assignment_id   Int
+  division_id     Int
+  pic_id          Int
+  /// BR-07: MAX(sequence_number)+1 per assignment, di dalam transaksi.
+  sequence_number Int
+  detail          String          @db.VarChar(500)
+  status          StatusCode      @default(NST)
+  notes           String?         @db.VarChar(1000)
+  is_active       Boolean         @default(true)
+  inactive_reason InactiveReason?
+  created_at      DateTime        @default(now())
+  updated_at      DateTime        @updatedAt
+
+  assignment Assignment @relation(fields: [assignment_id], references: [id], onDelete: Cascade)
+  division   Division   @relation(fields: [division_id], references: [id], onDelete: Restrict)
+  pic        User       @relation("ActivityPic", fields: [pic_id], references: [id], onDelete: Restrict)
+
+  /// BR-09: kunci anti-kembar untuk penomoran langkah.
+  @@unique([assignment_id, sequence_number])
+  @@index([assignment_id, is_active, sequence_number])
+  @@index([pic_id, status, is_active])
+  @@map("activities")
+}
+
+/// BR-52: penanggung jawab utama ada di assignments.pic_id; tabel ini hanya anggota.
+/// Keanggotaan dihapus keras (bukan soft delete) karena ini relasi, bukan catatan
+/// yang perlu diaudit; riwayat kerja tetap terekam di activities dan status_history.
+model AssignmentMember {
+  id            Int      @id @default(autoincrement())
+  assignment_id Int
+  user_id       Int
+  added_by      Int?
+  added_at      DateTime @default(now())
+
+  assignment Assignment @relation(fields: [assignment_id], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([assignment_id, user_id])
+  @@index([user_id])
+  @@map("assignment_members")
+}
+
+/// BR-15: jejak setiap perubahan status, termasuk yang dilakukan sistem.
+/// Polimorfik (assignment atau activity) sehingga tidak memakai foreign key.
+model StatusHistory {
+  id          Int         @id @default(autoincrement())
+  entity_type EntityType
+  entity_id   Int
+  from_status StatusCode
+  to_status   StatusCode
+  actor_type  ActorType   @default(USER)
+  actor_id    Int?
+  note        String?     @db.VarChar(500)
+  created_at  DateTime    @default(now())
+
+  actor User? @relation(fields: [actor_id], references: [id], onDelete: SetNull)
+
+  @@index([entity_type, entity_id, created_at])
+  @@map("status_history")
+}
