@@ -30,60 +30,68 @@ export default async function Home() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">OptiTask</h1>
-      <p className="mt-1 text-sm text-neutral-500">
-        Sistem manajemen penugasan dan pelacakan aktivitas — status Sprint 0.
+    <main className="mx-auto w-full max-w-[1500px] px-5 py-6">
+      <h1 className="text-[23px] font-bold tracking-tight text-foreground">Ringkasan OptiTask</h1>
+      <p className="mt-0.5 text-[13px] text-muted">
+        Sistem manajemen penugasan dan pelacakan aktivitas — ringkasan awal sebelum modul Dashboard Sprint 3.
       </p>
 
       {error || !counts ? (
-        <div className="mt-8 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800">
-          <p className="font-medium">Basis data belum tersambung.</p>
-          <p className="mt-1 font-mono text-xs">{error}</p>
-          <p className="mt-2">
-            Jalankan <code className="rounded bg-red-100 px-1">docker compose up -d</code>, lalu{" "}
-            <code className="rounded bg-red-100 px-1">npx prisma migrate dev</code> dan{" "}
-            <code className="rounded bg-red-100 px-1">npx prisma db seed</code>.
+        <div className="mt-6 rounded-[10px] border border-status-can/30 bg-surface p-8 text-center">
+          <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-red-50 text-xl font-bold text-status-can">
+            !
+          </div>
+          <p className="text-sm font-semibold text-foreground">Basis data belum tersambung.</p>
+          <p className="mt-1 font-mono text-xs text-muted">{error}</p>
+          <p className="mt-3 text-xs text-ink-2">
+            Jalankan <code className="rounded bg-hover px-1.5 py-0.5 font-mono">docker compose up -d</code>, lalu{" "}
+            <code className="rounded bg-hover px-1.5 py-0.5 font-mono">npx prisma migrate dev</code> dan{" "}
+            <code className="rounded bg-hover px-1.5 py-0.5 font-mono">npx prisma db seed</code>.
           </p>
         </div>
       ) : (
         <>
-          <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               ["Divisi", counts.divisions],
               ["Pengguna", counts.users],
               ["Penugasan", counts.assignments],
               ["Aktivitas", counts.activities],
             ].map(([label, value]) => (
-              <div key={String(label)} className="rounded-lg border border-neutral-200 p-4">
-                <dt className="text-xs uppercase tracking-wide text-neutral-500">{label}</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
+              <div
+                key={String(label)}
+                className="rounded-xl border border-line border-t-4 border-t-brand bg-surface px-4 py-3.5 shadow-xs"
+              >
+                <dt className="text-[10px] font-bold uppercase tracking-wider text-muted">{label}</dt>
+                <dd className="mt-1 text-3xl font-bold tabular-nums leading-tight text-foreground">{value}</dd>
               </div>
             ))}
           </dl>
 
-          <h2 className="mt-10 text-sm font-medium uppercase tracking-wide text-neutral-500">
-            Sebaran status penugasan
-          </h2>
-          <ul className="mt-3 divide-y divide-neutral-200 rounded-lg border border-neutral-200">
-            {STATUSES.map((s) => {
-              const n = byStatus.find((b) => b.status === s.code)?._count._all ?? 0;
-              return (
-                <li key={s.code} className="flex items-center gap-3 px-4 py-2 text-sm">
-                  <span
-                    aria-hidden
-                    className="inline-block h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: s.color }}
-                  />
-                  <span className="w-14 font-mono text-xs text-neutral-500">{s.code}</span>
-                  <span className="flex-1">{s.label}</span>
-                  <span className="tabular-nums text-neutral-600">{n}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-6 text-xs text-neutral-500">
-            Data sintetis dari <code>prisma/seed.ts</code>. Akun contoh: ayu@example.com / password123
+          <section className="mt-6 rounded-[10px] border border-line bg-surface">
+            <h2 className="border-b border-line bg-hover px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted">
+              Sebaran status penugasan
+            </h2>
+            <ul className="divide-y divide-line">
+              {STATUSES.map((s) => {
+                const n = byStatus.find((b) => b.status === s.code)?._count._all ?? 0;
+                return (
+                  <li key={s.code} className="flex items-center gap-3 px-4 py-2.5 text-[13px] hover:bg-hover">
+                    <span
+                      aria-hidden
+                      className="inline-block h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: s.color }}
+                    />
+                    <span className="w-12 font-mono text-xs font-bold text-ink-2">{s.code}</span>
+                    <span className="flex-1 text-foreground">{s.label}</span>
+                    <span className="tabular-nums font-semibold text-ink-2">{n}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+          <p className="mt-4 text-xs text-faint">
+            Data sintetis dari <code className="font-mono">prisma/seed.ts</code>. Akun contoh: ayu@example.com / password123
           </p>
         </>
       )}

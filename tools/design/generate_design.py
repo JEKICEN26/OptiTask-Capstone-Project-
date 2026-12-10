@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-Membangun file desain Gate 3 OptiTask untuk FigCraft.
+Membangun ulang file desain Gate 3 OptiTask (Modern SaaS Sidebar + Indigo)
+beserta seluruh hotspot prototype interaktif di FigCraft.
 
 Jalankan dari akar repo:
     python tools/design/generate_design.py
 
-Menghasilkan docs/design/gate3-optitask.figcraft lewat figcraft-cli (dua tahap:
-frame dulu untuk mendapat id, lalu isi tiap frame).
+Menghasilkan:
+    - docs/design/optitask-gate3.figcraft (file native + 3 flow + hotspot interaktif)
+    - docs/design/preview/*.png (render tiap frame)
 """
 from __future__ import annotations
 
@@ -18,598 +20,819 @@ import sys
 
 CLI = r"C:\Program Files\ArtCraft\FigCraft\figcraft-cli.exe"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "docs", "design", "gate3-optitask.figcraft")
+OUT = os.path.join(ROOT, "docs", "design", "optitask-gate3.figcraft")
+PREVIEW_DIR = os.path.join(ROOT, "docs", "design", "preview")
 TMP = os.path.join(ROOT, "docs", "design", ".build")
 
-# ---------------------------------------------------------------- palet v2
+# ---------------------------------------------------------------- palet Modern SaaS Indigo
 C = {
-    # merek
-    "brand": "#0F766E", "brandDeep": "#115E59", "brandTint": "#ECFDF5", "brandSoft": "#99F6E4",
+    # merek (Indigo / Royal Blue)
+    "brand": "#4F46E5",
+    "brandDeep": "#4338CA",
+    "brandTint": "#EEF2FF",
+    "brandSoft": "#C7D2FE",
+    "brandGlow": "#6366F1",
     # tinta & permukaan
-    "ink": "#0F172A", "ink2": "#334155", "muted": "#64748B", "faint": "#94A3B8",
-    "surface": "#FFFFFF", "canvas": "#F6F8FA", "line": "#E4E9F0", "hover": "#F1F5F9",
-    # status (teal sengaja tidak dipakai di status agar tidak bertabrakan dengan merek)
-    "NST": "#94A3B8", "INT": "#64748B", "PLN": "#6366F1", "WTG": "#F59E0B", "IPR": "#2563EB",
-    "HLD": "#EA580C", "VRF": "#7C3AED", "DON": "#16A34A", "CAN": "#DC2626",
+    "ink": "#0F172A",
+    "ink2": "#334155",
+    "muted": "#64748B",
+    "faint": "#94A3B8",
+    "surface": "#FFFFFF",
+    "canvas": "#F8FAFC",
+    "line": "#E2E8F0",
+    "hover": "#F1F5F9",
+    "dark": "#0F172A",
+    "dark2": "#1E293B",
+    # 9 status (PLN memakai Sky #0284C7 agar tidak bertabrakan dengan brand Indigo)
+    "NST": "#94A3B8",
+    "INT": "#64748B",
+    "PLN": "#0284C7",
+    "WTG": "#D97706",
+    "IPR": "#2563EB",
+    "HLD": "#EA580C",
+    "VRF": "#7C3AED",
+    "DON": "#16A34A",
+    "CAN": "#DC2626",
+}
+
+STATUS_TINT = {
+    "NST": "#F1F5F9",
+    "INT": "#F1F5F9",
+    "PLN": "#E0F2FE",
+    "WTG": "#FEF3C7",
+    "IPR": "#DBEAFE",
+    "HLD": "#FFEDD5",
+    "VRF": "#EDE9FE",
+    "DON": "#DCFCE7",
+    "CAN": "#FEE2E2",
 }
 
 STATUS = [
-    ("NST", "Belum mulai"), ("INT", "Diinisiasi"), ("PLN", "Direncanakan"),
-    ("WTG", "Menunggu"), ("IPR", "Dikerjakan"), ("HLD", "Ditahan"),
-    ("VRF", "Menunggu verifikasi"), ("DON", "Selesai"), ("CAN", "Dibatalkan"),
+    ("NST", "Belum mulai"),
+    ("INT", "Diinisiasi"),
+    ("PLN", "Direncanakan"),
+    ("WTG", "Menunggu"),
+    ("IPR", "Dikerjakan"),
+    ("HLD", "Ditahan"),
+    ("VRF", "Menunggu verifikasi"),
+    ("DON", "Selesai"),
+    ("CAN", "Dibatalkan"),
 ]
 
+SHADOW_SM = [{"type": "dropShadow", "color": "#0F172A0D", "offset": [0, 1], "radius": 3, "spread": 0}]
+SHADOW_MD = [{"type": "dropShadow", "color": "#0F172A14", "offset": [0, 6], "radius": 18, "spread": 0}]
+SHADOW_LG = [{"type": "dropShadow", "color": "#0F172A24", "offset": [0, 16], "radius": 36, "spread": 0}]
+
 cmds: list[dict] = []
+hotspots: list[tuple[str, int, str]] = []  # (hotspot_name, cmd_index, target_frame_key)
 
 
-def rect(p, x, y, w, h, fill=None, r=0, stroke=None, opacity=None, name=None):
+def rect(p, x, y, w, h, fill=None, r=0, stroke=None, stroke_w=1, opacity=None, effects=None, name=None):
     props: dict = {"cornerRadius": r}
     if fill:
         props["fill"] = fill
     if stroke:
         props["stroke"] = stroke
-        props["strokeWeight"] = 1
+        props["strokeWeight"] = stroke_w
     if opacity is not None:
         props["opacity"] = opacity
+    if effects:
+        props["effects"] = effects
     node = {"type": "rectangle", "x": x, "y": y, "width": w, "height": h, "parent": p, "props": props}
     if name:
         node["name"] = name
+    idx = len(cmds)
     cmds.append({"command": "node.create", "params": node})
+    return idx
 
 
-def txt(p, x, y, s, size=14, color=None, w=None, bold=False, name=None):
-    props: dict = {"fontSize": size, "fill": color or C["ink"]}
+def txt(
+    p,
+    x,
+    y,
+    s,
+    size=14,
+    color=None,
+    w=None,
+    h=None,
+    bold=False,
+    align="left",
+    valign="top",
+    name=None,
+):
+    props: dict = {"fontSize": size, "fill": color or C["ink"], "textAlign": align, "textAlignVertical": valign}
     if bold:
         props["fontStyle"] = "Bold"
-    node = {"type": "text", "x": x, "y": y, "text": s, "parent": p, "props": props}
+    node: dict = {"type": "text", "x": x, "y": y, "text": s, "parent": p, "props": props}
     if w:
         node["width"] = w
+    if h:
+        node["height"] = h
     if name:
         node["name"] = name
+    idx = len(cmds)
     cmds.append({"command": "node.create", "params": node})
+    return idx
 
 
 def hr(p, x, y, w, color=None):
     rect(p, x, y, w, 1, fill=color or C["line"])
 
 
-def badge(p, x, y, code, label=None, dot=True):
-    """Badge status: titik + kode + label (WCAG 1.4.1)."""
+def hotspot(p, x, y, w, h, target_key: str, label: str):
+    """Area klik transparan untuk prototype FigCraft."""
+    name = f"hotspot · {label}"
+    idx = rect(p, x, y, w, h, fill=C["brand"], r=8, opacity=0.0, name=name)
+    hotspots.append((name, idx, target_key))
+
+
+def button(p, x, y, w, h, label, primary=True, target_key=None, hs_label=None):
+    fill = C["brand"] if primary else C["surface"]
+    stroke = None if primary else C["line"]
+    fg = "#FFFFFF" if primary else C["ink2"]
+    eff = SHADOW_SM if primary else None
+    rect(p, x, y, w, h, fill=fill, r=8, stroke=stroke, effects=eff)
+    ty = y + max(0, int((h - 16) / 2))
+    txt(p, x, ty, label, size=13, color=fg, w=w, bold=primary, align="center")
+    if target_key:
+        hotspot(p, x, y, w, h, target_key, hs_label or label)
+
+
+def badge(p, x, y, code, label=None):
+    """Badge status tinted pill: dot + kode + label (WCAG 1.4.1)."""
     label = label or dict(STATUS)[code]
-    w = 26 + (len(code) * 7) + 8 + (len(label) * 6)
-    rect(p, x, y, w, 24, C["surface"], r=12, stroke=C["line"])
-    if dot:
-        rect(p, x + 10, y + 8, 8, 8, C[code], r=4)
-    txt(p, x + 24, y + 5, code, 10, C["ink"], bold=True)
-    txt(p, x + 24 + len(code) * 7 + 6, y + 5, label, 10, C["muted"])
+    w = 24 + (len(code) * 7) + 8 + (len(label) * 6) + 6
+    rect(p, x, y, w, 24, fill=STATUS_TINT[code], r=12, stroke=C[code], stroke_w=1)
+    rect(p, x + 9, y + 8, 7, 7, fill=C[code], r=4)
+    txt(p, x + 21, y + 5, code, size=10, color=C[code], bold=True)
+    txt(p, x + 21 + len(code) * 7 + 4, y + 5, label, size=10, color=C["ink2"])
     return w
 
 
-def navbar(p, active="", w=1440):
-    rect(p, 0, 0, w, 64, C["surface"])
-    hr(p, 0, 63, w)
-    rect(p, 28, 20, 24, 24, C["brand"], r=7)
-    txt(p, 60, 22, "OptiTask", 15, C["ink"], bold=True)
-    for i, (nm, key) in enumerate([("Penugasan", "penugasan"), ("Data Referensi", "master"), ("Dashboard", "dash")]):
-        x = 160 + i * 128
-        on = active == key
-        txt(p, x, 24, nm, 13, C["brand"] if on else C["muted"], bold=on)
-        if on:
-            rect(p, x, 58, len(nm) * 7, 3, C["brand"], r=2)
-    rect(p, w - 132, 16, 104, 32, C["canvas"], r=16)
-    rect(p, w - 124, 22, 20, 20, C["brandSoft"], r=10)
-    txt(p, w - 118, 25, "A", 11, C["brandDeep"], bold=True)
-    txt(p, w - 98, 25, "Ayu P.", 12, C["ink2"])
+def shell(p, active_key: str, title: str, subtitle: str, cta_label: str | None = None, cta_target: str | None = None):
+    """Modern SaaS Sidebar (240px) + Topbar (64px) + Canvas background."""
+    # Canvas
+    rect(p, 0, 0, 1440, 900, fill=C["canvas"], name="canvas-bg")
+
+    # Sidebar
+    rect(p, 0, 0, 240, 900, fill=C["surface"], stroke=C["line"], name="sidebar")
+    # Logo
+    rect(p, 20, 20, 32, 32, fill=C["brand"], r=9, effects=SHADOW_SM)
+    rect(p, 28, 28, 8, 8, fill="#FFFFFF", r=2)
+    rect(p, 38, 34, 6, 10, fill=C["brandSoft"], r=2)
+    txt(p, 62, 20, "OptiTask", size=16, color=C["ink"], bold=True)
+    txt(p, 62, 39, "IT Assignment Hub", size=10, color=C["muted"])
+    hr(p, 16, 68, 208)
+
+    txt(p, 20, 84, "MENU UTAMA", size=10, color=C["faint"], bold=True)
+    nav_items = [
+        ("dashboard", "Dashboard", "06_dash", None),
+        ("assignments", "Penugasan", "02_list", "32"),
+        ("master", "Data Referensi", "05_master", None),
+    ]
+    for i, (key, label, target_key, pill) in enumerate(nav_items):
+        ny = 108 + i * 44
+        is_act = key == active_key
+        if is_act:
+            rect(p, 12, ny, 216, 38, fill=C["brandTint"], r=8)
+            rect(p, 12, ny + 8, 3, 22, fill=C["brand"], r=2)
+        rect(p, 24, ny + 11, 16, 16, fill=C["brand"] if is_act else C["faint"], r=4, opacity=0.25 if not is_act else 0.9)
+        txt(p, 48, ny + 10, label, size=13, color=C["brand"] if is_act else C["ink2"], bold=is_act)
+        if pill:
+            rect(p, 184, ny + 9, 32, 20, fill=C["brandSoft"] if is_act else C["hover"], r=10)
+            txt(p, 184, ny + 9, pill, size=10, color=C["brandDeep"] if is_act else C["muted"], w=32, h=20, bold=True, align="center", valign="middle")
+        if not is_act:
+            hotspot(p, 12, ny, 216, 38, target_key, f"nav {label}")
+
+    # Sidebar bottom user card
+    hr(p, 16, 804, 208)
+    rect(p, 14, 816, 212, 68, fill=C["canvas"], r=10, stroke=C["line"])
+    rect(p, 24, 830, 36, 36, fill=C["brandSoft"], r=18)
+    txt(p, 24, 830, "AP", size=12, color=C["brandDeep"], w=36, h=36, bold=True, align="center", valign="middle")
+    txt(p, 68, 829, "Ayu Prameswari", size=12, color=C["ink"], bold=True)
+    txt(p, 68, 847, "ADMIN · IT Gov", size=10, color=C["muted"])
+    txt(p, 180, 847, "Keluar", size=10, color=C["brand"], bold=True)
+    hotspot(p, 174, 840, 48, 24, "01_login", "keluar ke login")
+
+    # Top Context Header (right of sidebar: x=240..1440)
+    rect(p, 240, 0, 1200, 68, fill=C["surface"], stroke=C["line"], name="topbar")
+    txt(p, 272, 14, title, size=19, color=C["ink"], bold=True)
+    txt(p, 272, 40, subtitle, size=12, color=C["muted"])
+
+    # Quick search pill in topbar
+    rect(p, 980, 16, 240, 36, fill=C["canvas"], r=8, stroke=C["line"])
+    txt(p, 994, 25, "Cari cepat (ASG / judul)...", size=12, color=C["faint"])
+    rect(p, 1184, 22, 26, 24, fill=C["surface"], r=5, stroke=C["line"])
+    txt(p, 1184, 22, "⌘K", size=10, color=C["muted"], w=26, h=24, align="center", valign="middle")
+
+    if cta_label:
+        button(p, 1236, 16, 172, 36, cta_label, primary=True, target_key=cta_target, hs_label=cta_label)
 
 
-def annotation(p, s, w=1440, y=852):
-    rect(p, 0, y - 10, w, 48, C["brandTint"])
-    rect(p, 0, y - 10, 3, 48, C["brand"])
-    txt(p, 20, y + 2, s, 12, C["brandDeep"], w=w - 40)
+# ================================================================ 00 · Design System
+def frame_tokens(p):
+    rect(p, 0, 0, 1440, 900, fill=C["canvas"])
+    rect(p, 0, 0, 1440, 80, fill=C["surface"], stroke=C["line"])
+    rect(p, 48, 22, 36, 36, fill=C["brand"], r=10, effects=SHADOW_SM)
+    txt(p, 98, 20, "OptiTask Design System — v2 (Modern SaaS Indigo)", size=22, bold=True)
+    txt(p, 98, 48, "Sumber kebenaran token visual, 9 status non-Indigo, tipografi, komponen, dan elevation.", size=12, color=C["muted"])
 
+    # Palette
+    rect(p, 48, 108, 650, 260, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 72, 128, "1. PALET MEREK & PERMUKAAN", size=11, color=C["muted"], bold=True)
+    swatches = [
+        ("Brand", C["brand"]),
+        ("Brand Deep", C["brandDeep"]),
+        ("Brand Tint", C["brandTint"]),
+        ("Brand Soft", C["brandSoft"]),
+        ("Ink", C["ink"]),
+        ("Muted", C["muted"]),
+        ("Canvas", C["canvas"]),
+        ("Line", C["line"]),
+    ]
+    for i, (nm, hx) in enumerate(swatches):
+        col = i % 4
+        row = i // 4
+        sx = 72 + col * 150
+        sy = 160 + row * 92
+        rect(p, sx, sy, 134, 48, fill=hx, r=8, stroke=C["line"])
+        txt(p, sx, sy + 54, nm, size=12, bold=True)
+        txt(p, sx, sy + 70, hx, size=10, color=C["muted"])
 
-# ================================================================ FRAME 00 — tokens
-def frame_tokens(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["surface"]}})
-    txt(F, 48, 40, "OptiTask", 30, C["ink"], bold=True)
-    txt(F, 48, 82, "Design System · Gate 3 — token warna, tipografi, spasi, komponen", 13, C["muted"])
-
-    # merek
-    txt(F, 48, 132, "WARNA MEREK", 11, C["muted"], bold=True)
-    for i, (nm, hexv, use) in enumerate([
-        ("brand", C["brand"], "Aksi utama, tautan, navigasi aktif"),
-        ("brandDeep", C["brandDeep"], "Hover & teks di atas tint"),
-        ("brandTint", C["brandTint"], "Latar anotasi & highlight"),
-        ("brandSoft", C["brandSoft"], "Avatar, chip lembut"),
-    ]):
-        x = 48 + i * 336
-        rect(F, x, 156, 320, 56, hexv, r=10, stroke=C["line"])
-        txt(F, x, 222, nm.upper(), 11, C["ink"], bold=True)
-        txt(F, x, 238, hexv, 10, C["muted"])
-        txt(F, x, 254, use, 10, C["faint"], w=320)
-
-    # status
-    txt(F, 48, 292, "WARNA STATUS (9) — tidak memakai teal agar tidak bertabrakan dengan merek", 11, C["muted"], bold=True)
+    # Status
+    rect(p, 722, 108, 670, 260, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 746, 128, "2. SEMBILAN STATUS TETAP (TANPA INDIGO MEREK)", size=11, color=C["muted"], bold=True)
     for i, (code, label) in enumerate(STATUS):
-        cx = 48 + (i % 3) * 216
-        cy = 316 + (i // 3) * 84
-        rect(F, cx, cy, 200, 44, C[code], r=8)
-        txt(F, cx, cy + 50, code, 11, C["ink"], bold=True)
-        txt(F, cx + 40, cy + 50, label, 11, C["muted"])
+        col = i % 3
+        row = i // 3
+        bx = 746 + col * 212
+        by = 168 + row * 56
+        badge(p, bx, by, code, label)
+        txt(p, bx + 4, by + 28, C[code], size=10, color=C["faint"])
 
-    # netral
-    txt(F, 48, 588, "NETRAL & PERMUKAAN", 11, C["muted"], bold=True)
-    for i, (nm, hexv, use) in enumerate([
-        ("ink", C["ink"], "Teks utama"), ("ink2", C["ink2"], "Teks kuat"),
-        ("muted", C["muted"], "Teks sekunder"), ("faint", C["faint"], "Placeholder"),
-        ("line", C["line"], "Garis"), ("canvas", C["canvas"], "Latar aplikasi"),
-        ("hover", C["hover"], "Baris hover"), ("surface", C["surface"], "Kartu"),
+    # Typography + Buttons + Inputs
+    rect(p, 48, 392, 650, 460, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 72, 412, "3. TIPOGRAFI & ELEVATION", size=11, color=C["muted"], bold=True)
+    for y, sz, bld, lbl in [
+        (448, 24, True, "Display / Judul Halaman — 24px Bold"),
+        (488, 18, True, "Section / Modal Title — 18px Bold"),
+        (524, 14, True, "Card Header / Subjudul — 14px Bold"),
+        (556, 13, False, "Body / Sel Tabel — 13px Regular"),
+        (586, 11, True, "Field Label / Table Head — 11px SemiBold"),
+        (612, 10, False, "Metadata / Kode ASG-00001 — 10px Mono"),
+    ]:
+        txt(p, 72, y, lbl, size=sz, bold=bld)
+
+    txt(p, 72, 668, "ELEVATION", size=11, color=C["muted"], bold=True)
+    rect(p, 72, 696, 175, 110, fill=C["surface"], r=10, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 88, 714, "Card (SM)", size=12, bold=True)
+    txt(p, 88, 734, "Radius 10-12px", size=11, color=C["muted"])
+    rect(p, 272, 696, 175, 110, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_MD)
+    txt(p, 288, 714, "Popover (MD)", size=12, bold=True)
+    txt(p, 288, 734, "Shadow 18px", size=11, color=C["muted"])
+    rect(p, 472, 696, 175, 110, fill=C["surface"], r=14, stroke=C["line"], effects=SHADOW_LG)
+    txt(p, 488, 714, "Modal (LG)", size=12, bold=True)
+    txt(p, 488, 734, "Shadow 36px", size=11, color=C["muted"])
+
+    # Components
+    rect(p, 722, 392, 670, 460, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 746, 412, "4. KOMPONEN INTERAKTIF", size=11, color=C["muted"], bold=True)
+    button(p, 746, 448, 160, 38, "+ Penugasan baru", primary=True)
+    button(p, 922, 448, 120, 38, "Batal", primary=False)
+    rect(p, 1060, 448, 140, 38, fill=C["brandTint"], r=8, stroke=C["brandSoft"])
+    txt(p, 1060, 448, "Tab Aktif", size=13, color=C["brand"], w=140, h=38, bold=True, align="center", valign="middle")
+
+    txt(p, 746, 514, "Input Default & Focus", size=11, bold=True)
+    rect(p, 746, 536, 280, 38, fill=C["surface"], r=8, stroke=C["line"])
+    txt(p, 758, 546, "Cari kode atau judul...", size=12, color=C["faint"])
+    rect(p, 1046, 536, 280, 38, fill=C["surface"], r=8, stroke=C["brand"], stroke_w=2)
+    txt(p, 1058, 546, "Migrasi layanan berkas", size=12, color=C["ink"])
+
+    txt(p, 746, 604, "Progress Bar & Avatar Pill", size=11, bold=True)
+    rect(p, 746, 632, 220, 8, fill=C["hover"], r=4)
+    rect(p, 746, 632, 148, 8, fill=C["brand"], r=4)
+    txt(p, 978, 626, "67%", size=12, color=C["ink2"], bold=True)
+
+    rect(p, 746, 676, 210, 44, fill=C["canvas"], r=10, stroke=C["line"])
+    rect(p, 756, 684, 28, 28, fill=C["brandSoft"], r=14)
+    txt(p, 756, 684, "AP", size=11, color=C["brandDeep"], w=28, h=28, bold=True, align="center", valign="middle")
+    txt(p, 792, 684, "Ayu Prameswari", size=12, bold=True)
+    txt(p, 792, 700, "ADMIN · IT Governance", size=10, color=C["muted"])
+
+
+# ================================================================ 01 · Login
+def frame_login(p):
+    # Split-screen modern SaaS login
+    rect(p, 0, 0, 620, 900, fill=C["brand"])
+    rect(p, 0, 0, 620, 900, fill=C["dark"], opacity=0.25)
+    # Decorative subtle geometric cards
+    rect(p, 64, 520, 492, 220, fill=C["surface"], r=14, opacity=0.08)
+    rect(p, 64, 64, 42, 42, fill="#FFFFFF", r=11)
+    rect(p, 76, 76, 10, 10, fill=C["brand"], r=2)
+    rect(p, 88, 82, 8, 12, fill=C["brandGlow"], r=2)
+    txt(p, 120, 72, "OptiTask", size=22, color="#FFFFFF", bold=True)
+
+    txt(p, 64, 220, "Pantau setiap penugasan\ndan progres tim IT\ndalam satu tempat.", size=32, color="#FFFFFF", w=480, bold=True)
+    txt(p, 64, 368, "Pencatatan berjenjang Assignment → Activity, linimasa berurutan,\ndan pengesahan penyelesaian terverifikasi.", size=14, color=C["brandSoft"], w=460)
+
+    txt(p, 88, 548, "KEUNGGULAN UTAMA", size=10, color=C["brandSoft"], bold=True)
+    for i, line in enumerate([
+        "•  Penomoran otomatis ASG-xxxxx & ACT-xxxxx bebas bentrok",
+        "•  State machine 9 status tetap + validasi urutan langkah",
+        "•  Dashboard KPI real-time sesuai cakupan peran RBAC",
     ]):
-        x = 48 + (i % 4) * 164
-        y = 612 + (i // 4) * 78
-        rect(F, x, y, 148, 42, hexv, r=8, stroke=C["line"])
-        txt(F, x, y + 48, nm.upper(), 10, C["ink"], bold=True)
-        txt(F, x, y + 62, use, 9, C["faint"])
+        txt(p, 88, 582 + i * 32, line, size=13, color="#FFFFFF", w=440)
+    txt(p, 64, 836, "Capstone Project · Clean-room · 100% Data Sintetis", size=11, color=C["brandSoft"])
 
-    # tipografi
-    txt(F, 748, 132, "TIPOGRAFI", 11, C["muted"], bold=True)
-    for i, (nm, spec, use) in enumerate([
-        ("Display", "28 / 600", "Judul halaman"), ("H1", "20 / 600", "Judul panel"),
-        ("H2", "16 / 600", "Sub-bagian"), ("Body", "14 / 400", "Isi & tabel"),
-        ("Small", "12 / 400", "Metadata"), ("Mono", "12 / 400", "Kode ASG / ACT"),
-    ]):
-        y = 156 + i * 44
-        txt(F, 748, y, nm, 15 if i < 3 else 13, C["ink"], bold=i < 3)
-        txt(F, 848, y + 2, spec, 11, C["ink2"], bold=True)
-        txt(F, 930, y + 2, use, 11, C["faint"])
+    # Right Login Card
+    rect(p, 620, 0, 820, 900, fill=C["canvas"])
+    rect(p, 820, 210, 420, 460, fill=C["surface"], r=16, stroke=C["line"], effects=SHADOW_LG)
+    txt(p, 856, 250, "Masuk ke akun Anda", size=22, bold=True)
+    txt(p, 856, 282, "Gunakan akun demo sintetis untuk mencoba alur peran.", size=12, color=C["muted"])
 
-    # spasi
-    txt(F, 748, 440, "SPASI — SKALA 4 PX", 11, C["muted"], bold=True)
-    for i, sp in enumerate([4, 8, 12, 16, 24, 32, 48]):
-        bx = 748 + i * 86
-        rect(F, bx, 464, sp * 2, 22, C["brand"], r=3)
-        txt(F, bx, 492, str(sp), 10, C["faint"])
+    txt(p, 856, 334, "Alamat e-mail", size=11, bold=True)
+    rect(p, 856, 354, 348, 42, fill=C["surface"], r=8, stroke=C["brand"], stroke_w=2)
+    txt(p, 870, 366, "ayu@example.com", size=13, color=C["ink"])
 
-    # radius
-    txt(F, 748, 528, "RADIUS", 11, C["muted"], bold=True)
-    for i, r in enumerate([4, 6, 8, 12]):
-        rx = 748 + i * 88
-        rect(F, rx, 552, 60, 60, C["brandTint"], r=r, stroke=C["brandSoft"])
-        txt(F, rx, 618, str(r), 10, C["faint"])
+    txt(p, 856, 416, "Kata sandi", size=11, bold=True)
+    rect(p, 856, 436, 348, 42, fill=C["surface"], r=8, stroke=C["line"])
+    txt(p, 870, 448, "••••••••••••", size=13, color=C["ink"])
 
-    # komponen
-    txt(F, 748, 660, "KOMPONEN", 11, C["muted"], bold=True)
-    rect(F, 748, 684, 156, 40, C["brand"], r=8)
-    txt(F, 748, 696, "Penugasan baru", 13, "#FFFFFF", w=156, bold=True)
-    rect(F, 918, 684, 96, 40, C["surface"], r=8, stroke=C["line"])
-    txt(F, 918, 696, "Batal", 13, C["ink2"], w=96)
-    rect(F, 748, 738, 266, 40, C["surface"], r=8, stroke=C["line"])
-    txt(F, 762, 750, "Cari kode, judul, catatan", 13, C["faint"])
-    badge(F, 748, 794, "IPR")
-    badge(F, 872, 794, "VRF")
-    badge(F, 1010, 794, "DON")
+    button(p, 856, 504, 348, 44, "Masuk ke Workspace", primary=True, target_key="02_list", hs_label="masuk ke daftar")
 
-    # aturan
-    rect(F, 48, 700, 632, 132, C["brandTint"], r=10)
-    txt(F, 68, 716, "ATURAN PEMAKAIAN", 11, C["brandDeep"], bold=True)
-    for i, s in enumerate([
-        "Status selalu teks + warna, tidak pernah warna saja (WCAG 1.4.1 / NFR-22).",
-        "Kontras teks minimal 4.5:1 (WCAG 1.4.3 / NFR-21).",
-        "Teal = merek. Warna status tidak boleh dipakai untuk tombol atau tautan.",
-        "Merah hanya untuk terlambat / dibatalkan.",
-    ]):
-        txt(F, 68, 738 + i * 22, "· " + s, 11, C["ink2"], w=600)
+    rect(p, 856, 568, 348, 68, fill=C["brandTint"], r=8, stroke=C["brandSoft"])
+    txt(p, 870, 580, "Akun Demo (password123):", size=11, color=C["brandDeep"], bold=True)
+    txt(p, 870, 600, "Admin: ayu@example.com  ·  Manager: budi@example.com", size=10, color=C["ink2"])
 
 
-# ================================================================ FRAME 01 — login
-def frame_login(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["canvas"]}})
-    rect(F, 0, 0, 1440, 8, C["brand"])
-    rect(F, 510, 196, 420, 420, C["surface"], r=16, stroke=C["line"])
-    rect(F, 550, 236, 32, 32, C["brand"], r=9)
-    txt(F, 594, 240, "OptiTask", 18, C["ink"], bold=True)
-    txt(F, 550, 292, "Masuk ke akun Anda", 22, C["ink"], bold=True)
-    txt(F, 550, 324, "Gunakan akun yang diberikan Admin divisi.", 13, C["muted"])
+# ================================================================ 02 & 03 · List + Detail
+def _draw_list_table(p, selected_row: int | None):
+    # Filter toolbar card
+    rect(p, 272, 92, 1136, 60, fill=C["surface"], r=10, stroke=C["line"], effects=SHADOW_SM)
+    rect(p, 286, 104, 360, 36, fill=C["canvas"], r=8, stroke=C["line"])
+    txt(p, 300, 113, "Cari kode, judul, atau catatan...", size=12, color=C["faint"])
+    rect(p, 658, 104, 175, 36, fill=C["surface"], r=8, stroke=C["line"])
+    txt(p, 670, 113, "Semua divisi", size=12, color=C["ink2"])
+    rect(p, 845, 104, 175, 36, fill=C["surface"], r=8, stroke=C["line"])
+    txt(p, 857, 113, "Semua status", size=12, color=C["ink2"])
+    button(p, 1034, 104, 110, 36, "Terapkan", primary=True)
+    button(p, 1154, 104, 84, 36, "Reset", primary=False)
 
-    txt(F, 550, 366, "E-mail", 11, C["ink"], bold=True)
-    rect(F, 550, 388, 340, 44, C["surface"], r=8, stroke=C["line"])
-    txt(F, 564, 400, "nama@example.com", 13, C["faint"])
-    txt(F, 550, 450, "Kata sandi", 11, C["ink"], bold=True)
-    rect(F, 550, 472, 340, 44, C["surface"], r=8, stroke=C["line"])
-    txt(F, 564, 484, "••••••••••", 13, C["faint"])
+    # Table card (left split: x=272, w=710)
+    rect(p, 272, 168, 710, 680, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    rect(p, 272, 168, 710, 38, fill=C["hover"], r=12)
+    rect(p, 272, 194, 710, 12, fill=C["hover"])
+    hr(p, 272, 206, 710)
+    for cx, lbl in [(290, "KODE"), (374, "JUDUL & TIPE"), (616, "PIC"), (720, "STATUS"), (918, "PROGRES")]:
+        txt(p, cx, 181, lbl, size=10, color=C["muted"], bold=True)
 
-    rect(F, 550, 540, 340, 46, C["brand"], r=8)
-    txt(F, 550, 553, "Masuk", 14, "#FFFFFF", w=340, bold=True)
-    txt(F, 550, 600, "Lupa kata sandi? Hubungi Admin divisi.", 12, C["muted"])
-    annotation(F, "Galat memakai pesan umum; 5 percobaan/menit per IP (NFR-13). Sesi 8 jam idle, 24 jam absolut.")
+    rows = [
+        ("ASG-00001", "Migrasi layanan berkas terpusat", "Proyek · 4 aktivitas · 18 Des", "Damar P.", "IPR", 67, True),
+        ("ASG-00002", "Prosedur pencadangan kuartal IV", "Operasional · 3 aktivitas · 14 Des", "Farah N.", "VRF", 100, False),
+        ("ASG-00003", "Perbaikan integrasi antrean pesan", "Proyek · 5 aktivitas · 22 Des", "Gita L.", "PLN", 20, False),
+        ("ASG-00004", "Penyusunan katalog layanan TI", "Layanan · 2 aktivitas · 28 Des", "Hendra W.", "NST", 0, False),
+        ("ASG-00005", "Peninjauan hak akses triwulan", "Operasional · 3 aktivitas · 19 Des", "Elang S.", "WTG", 33, False),
+        ("ASG-00006", "Pembaruan sertifikat TLS gateway", "Operasional · 2 aktivitas · 12 Des", "Damar P.", "DON", 100, False),
+        ("ASG-00007", "Penataan ulang segmen jaringan", "Proyek · 3 aktivitas · 30 Des", "Citra H.", "CAN", 0, False),
+    ]
+    for i, (code, title, meta, pic, st, pct, late) in enumerate(rows):
+        ry = 207 + i * 82
+        if selected_row == i:
+            rect(p, 273, ry, 708, 82, fill=C["brandTint"])
+            rect(p, 272, ry, 3, 82, fill=C["brand"])
+        hr(p, 272, ry + 82, 710)
+        txt(p, 290, ry + 18, code, size=11, color=C["brand"], bold=True)
+        txt(p, 374, ry + 16, title, size=13, color=C["ink"], w=240, bold=True)
+        txt(p, 374, ry + 38, meta, size=11, color=C["faint"], w=240)
+        if late:
+            rect(p, 374, ry + 56, 72, 18, fill=STATUS_TINT["CAN"], r=9)
+            txt(p, 374, ry + 56, "Terlambat", size=9, color=C["CAN"], w=72, h=18, bold=True, align="center", valign="middle")
+        txt(p, 616, ry + 26, pic, size=12, color=C["ink2"])
+        badge(p, 720, ry + 22, st)
+        # Mini progress bar
+        rect(p, 912, ry + 28, 44, 6, fill=C["hover"], r=3)
+        if pct > 0:
+            rect(p, 912, ry + 28, max(6, int(44 * pct / 100)), 6, fill=C["DON"] if pct == 100 else C["brand"], r=3)
+        txt(p, 912, ry + 40, f"{pct}%", size=10, color=C["muted"], w=44, align="right")
 
+        if i == 0 and selected_row is None:
+            hotspot(p, 272, ry, 710, 82, "03_detail", "pilih baris ASG-00001")
+        elif i == 1 and selected_row == 0:
+            hotspot(p, 272, ry, 710, 82, "07_status", "buka modal verifikasi ASG-00002")
 
-# ================================================================ FRAME 02 — daftar
-def frame_list(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["canvas"]}})
-    navbar(F, "penugasan")
-    txt(F, 32, 92, "Penugasan", 24, C["ink"], bold=True)
-    txt(F, 32, 126, "40 penugasan · masuk sebagai Ayu Prameswari (ADMIN)", 13, C["muted"])
-    rect(F, 1232, 92, 176, 42, C["brand"], r=8)
-    txt(F, 1232, 105, "Penugasan baru", 13, "#FFFFFF", w=176, bold=True)
-
-    rect(F, 32, 164, 1376, 66, C["surface"], r=10, stroke=C["line"])
-    rect(F, 46, 181, 452, 34, C["canvas"], r=8)
-    txt(F, 60, 190, "Cari kode, judul, catatan", 12, C["faint"])
-    rect(F, 510, 181, 212, 34, C["surface"], r=8, stroke=C["line"])
-    txt(F, 524, 190, "Semua divisi", 12, C["ink2"])
-    rect(F, 734, 181, 212, 34, C["surface"], r=8, stroke=C["line"])
-    txt(F, 748, 190, "Semua status", 12, C["ink2"])
-    rect(F, 958, 181, 112, 34, C["brand"], r=8)
-    txt(F, 958, 190, "Terapkan", 12, "#FFFFFF", w=112, bold=True)
-    rect(F, 1082, 181, 84, 34, C["surface"], r=8, stroke=C["line"])
-    txt(F, 1082, 190, "Reset", 12, C["ink2"], w=84)
-
-    # tabel
-    rect(F, 32, 246, 932, 592, C["surface"], r=10, stroke=C["line"])
-    rect(F, 32, 246, 932, 40, C["hover"], r=10)
-    for nm, x, w in [("KODE", 48, 110), ("JUDUL", 172, 280), ("DIVISI", 468, 150), ("PIC", 628, 130), ("STATUS", 772, 130)]:
-        txt(F, x, 258, nm, 10, C["muted"], w=w, bold=True)
-    for i in range(7):
-        ry = 286 + i * 72
-        hr(F, 32, ry + 72, 932)
-        txt(F, 48, ry + 16, f"ASG-000{i + 1:02d}", 11, C["ink2"])
-        txt(F, 172, ry + 12, ["Migrasi layanan berkas", "Penyusunan prosedur pencadangan",
-                              "Perbaikan integrasi antrean", "Penyusunan katalog layanan",
-                              "Peninjauan hak akses", "Pembaruan sertifikat", "Penataan jaringan"][i], 12, C["ink"], w=280)
-        txt(F, 172, ry + 32, "Proyek · 3 aktivitas", 10, C["faint"])
-        txt(F, 468, ry + 16, ["IT Infra", "App Dev", "IT Gov", "IT Security", "Service Desk", "IT Infra", "App Dev"][i], 11, C["muted"])
-        txt(F, 628, ry + 16, ["Damar P.", "Farah N.", "Gita L.", "Hendra W.", "Elang S.", "Damar P.", "Citra H."][i], 11, C["muted"])
-        badge(F, 772, ry + 14, ["IPR", "VRF", "PLN", "NST", "WTG", "DON", "CAN"][i])
-    txt(F, 48, 800, "Halaman 1 dari 2", 11, C["faint"])
-    rect(F, 860, 794, 92, 28, C["surface"], r=6, stroke=C["line"])
-    txt(F, 860, 800, "Berikutnya", 11, C["ink2"], w=92)
-
-    # panel detail kosong
-    rect(F, 984, 246, 424, 592, C["surface"], r=10, stroke=C["line"])
-    rect(F, 1004, 266, 384, 92, C["brandTint"], r=8)
-    txt(F, 1024, 296, "Pilih satu penugasan", 13, C["brandDeep"], bold=True)
-    txt(F, 1024, 318, "Detail dan linimasa muncul di sini.", 11, C["brandDeep"])
-    annotation(F, "Cakupan baris mengikuti peran (BR-54). Filter memakai GET sehingga bisa dibagikan lewat URL.")
+    # Pager
+    txt(p, 290, 808, "Menampilkan 1–7 dari 40 penugasan", size=11, color=C["muted"])
+    button(p, 868, 800, 96, 32, "Berikutnya", primary=False)
 
 
-# ================================================================ FRAME 03 — detail
-def frame_detail(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["canvas"]}})
-    navbar(F, "penugasan")
-    rect(F, 32, 92, 660, 748, C["surface"], r=10, stroke=C["line"])
-    rect(F, 32, 92, 660, 40, C["hover"], r=10)
-    for nm, x, w in [("KODE", 48, 110), ("JUDUL", 172, 200), ("STATUS", 400, 120), ("TENGGAT", 540, 110)]:
-        txt(F, x, 104, nm, 10, C["muted"], w=w, bold=True)
-    for i in range(7):
-        ry = 132 + i * 70
-        hr(F, 32, ry + 70, 660)
-        txt(F, 48, ry + 14, f"ASG-000{i + 12:02d}", 11, C["ink2"])
-        txt(F, 172, ry + 12, "Migrasi layanan berkas", 12, C["ink"], w=200)
-        badge(F, 400, ry + 10, ["VRF", "IPR", "DON", "PLN", "WTG", "NST", "CAN"][i])
-        txt(F, 540, ry + 14, "2026-12-08", 11, C["muted"])
+def frame_list(p):
+    shell(p, "assignments", "Penugasan", "40 penugasan aktif · cakupan sesuai peran (BR-54)", "+ Penugasan baru", "04_form")
+    _draw_list_table(p, selected_row=None)
 
-    rect(F, 716, 92, 692, 748, C["surface"], r=10, stroke=C["line"])
-    txt(F, 740, 116, "ASG-00012", 11, C["muted"])
-    txt(F, 740, 136, "Migrasi layanan berkas ke penyimpanan terpusat", 18, C["ink"], w=620, bold=True)
-    badge(F, 740, 184, "VRF")
-    rect(F, 884, 184, 92, 24, C["surface"], r=12, stroke="#FCA5A5")
-    txt(F, 896, 189, "TERLAMBAT", 9, C["CAN"], bold=True)
-
-    for i, (k, v) in enumerate([("Divisi", "IT Infrastructure"), ("Jenis", "Proyek"),
-                                ("PIC utama", "Damar Prakoso"), ("Tenggat", "2026-12-08")]):
-        txt(F, 740 + (i % 2) * 300, 228 + (i // 2) * 42, k, 10, C["faint"])
-        txt(F, 740 + (i % 2) * 300, 244 + (i // 2) * 42, v, 13, C["ink"])
-
-    txt(F, 740, 320, "AKTIVITAS (4) · LINIMASA", 10, C["muted"], bold=True)
-    steps = [("1", "Penyiapan dokumen teknis", "DON", "Damar Prakoso"),
-             ("2", "Koordinasi dengan unit terkait", "DON", "Elang Saputra"),
-             ("3", "Pelaksanaan pemindahan data", "IPR", "Farah Nadhira"),
-             ("4", "Pengujian hasil", "NST", "Damar Prakoso")]
-    for i, (seq, label, st, pic) in enumerate(steps):
-        sy = 348 + i * 88
-        if i < len(steps) - 1:
-            rect(F, 751, sy + 26, 2, 66, C["line"])
-        rect(F, 742, sy + 8, 24, 24, C["surface"], r=12, stroke=C[st])
-        txt(F, 748, sy + 13, seq, 11, C[st], bold=True)
-        txt(F, 782, sy + 8, label, 13, C["ink"], w=380)
-        txt(F, 782, sy + 28, pic, 11, C["faint"])
-        badge(F, 1168, sy + 8, st)
-
-    rect(F, 740, 742, 620, 44, C["brand"], r=8)
-    txt(F, 740, 755, "Sahkan penyelesaian (VRF → DON)", 13, "#FFFFFF", w=620, bold=True)
-    annotation(F, "Pengesahan hanya Manager/Admin (BR-51). Langkah berikutnya boleh IPR walau pendahulu WTG, tetapi tidak boleh DON (BR-17/18).")
+    # Empty detail panel (x=998, w=410)
+    rect(p, 998, 168, 410, 680, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    rect(p, 1171, 390, 64, 64, fill=C["brandTint"], r=32)
+    txt(p, 1171, 390, "☰", size=24, color=C["brand"], w=64, h=64, align="center", valign="middle")
+    txt(p, 1028, 470, "Pilih satu penugasan", size=15, color=C["ink"], w=350, bold=True, align="center")
+    txt(p, 1028, 496, "Klik baris di tabel sebelah kiri untuk melihat metadata lengkap dan linimasa aktivitasnya.", size=12, color=C["muted"], w=350, align="center")
 
 
-# ================================================================ FRAME 04 — modal form
-def frame_form(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["canvas"]}})
-    navbar(F, "penugasan")
-    txt(F, 32, 92, "Penugasan", 24, C["ink"], bold=True)
-    rect(F, 0, 64, 1440, 836, C["ink"], opacity=0.4, name="overlay")
-    rect(F, 360, 110, 720, 660, C["surface"], r=14)
-    txt(F, 392, 138, "Penugasan baru", 20, C["ink"], bold=True)
-    txt(F, 392, 168, "Kode ASG dibuat otomatis setelah tersimpan.", 12, C["muted"])
-    hr(F, 392, 198, 656)
+def frame_detail(p):
+    shell(p, "assignments", "Penugasan", "40 penugasan aktif · cakupan sesuai peran (BR-54)", "+ Penugasan baru", "04_form")
+    _draw_list_table(p, selected_row=0)
 
-    fields = [("Judul", 0, 0, 656, 40), ("Divisi", 0, 1, 318, 40), ("Jenis", 338, 1, 318, 40),
-              ("PIC utama", 0, 2, 318, 40), ("Tenggat", 338, 2, 318, 40),
-              ("Anggota (opsional)", 0, 3, 656, 64), ("Catatan", 0, 4, 656, 56)]
-    for label, col, row, w, h in fields:
-        fy = 216 + row * 92
-        txt(F, 392 + col * 338, fy, label, 11, C["ink"], bold=True)
-        rect(F, 392 + col * 338, fy + 20, w, h, C["surface"], r=8, stroke=C["line"])
-        if label == "Judul":
-            txt(F, 404, fy + 32, "Migrasi layanan berkas ke penyimpanan terpusat", 12, C["ink"])
-        elif label == "Anggota (opsional)":
-            txt(F, 404, fy + 32, "Tahan Ctrl untuk memilih lebih dari satu", 11, C["faint"])
-        elif label == "Tenggat":
-            txt(F, 404, fy + 32, "2026-12-31", 12, C["ink"])
+    # Populated Detail + Timeline Panel (x=998, w=410)
+    rect(p, 998, 168, 410, 680, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 1022, 190, "ASG-00001", size=11, color=C["brand"], bold=True)
+    txt(p, 1022, 210, "Migrasi layanan berkas ke penyimpanan terpusat", size=16, color=C["ink"], w=362, bold=True)
+    badge(p, 1022, 258, "IPR")
+    rect(p, 1152, 258, 76, 24, fill=STATUS_TINT["CAN"], r=12)
+    txt(p, 1152, 258, "Terlambat", size=10, color=C["CAN"], w=76, h=24, bold=True, align="center", valign="middle")
 
-    rect(F, 872, 706, 84, 38, C["surface"], r=8, stroke=C["line"])
-    txt(F, 872, 717, "Batal", 12, C["ink2"], w=84)
-    rect(F, 968, 706, 100, 38, C["brand"], r=8)
-    txt(F, 968, 717, "Simpan", 12, "#FFFFFF", w=100, bold=True)
-    annotation(F, "Dua kolom di atas daftar, tanpa pindah halaman. Galat tampil per field; tenggat tidak boleh lampau saat membuat (BR-34).")
+    hr(p, 1022, 298, 362)
+    meta_items = [
+        ("DIVISI", "IT Infrastructure"),
+        ("JENIS", "Proyek"),
+        ("PIC UTAMA", "Damar Pratama"),
+        ("TENGGAT", "2026-12-18"),
+    ]
+    for i, (k, v) in enumerate(meta_items):
+        mx = 1022 + (i % 2) * 184
+        my = 314 + (i // 2) * 48
+        txt(p, mx, my, k, size=10, color=C["faint"], bold=True)
+        txt(p, mx, my + 16, v, size=13, color=C["ink"])
 
+    rect(p, 1022, 414, 362, 46, fill=C["canvas"], r=8, stroke=C["line"])
+    txt(p, 1034, 424, "Catatan: Prioritas kuartal IV, koordinasi dengan unit jaringan.", size=11, color=C["ink2"], w=338)
 
-# ================================================================ FRAME 05 — master
-def frame_master(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["canvas"]}})
-    navbar(F, "master")
-    txt(F, 32, 92, "Data Referensi", 24, C["ink"], bold=True)
-    txt(F, 32, 126, "Divisi, jenis penugasan, dan pengguna. Hanya Admin yang dapat menambah data.", 13, C["muted"])
+    hr(p, 1022, 476, 362)
+    txt(p, 1022, 490, "LINIMASA AKTIVITAS (4)", size=10, color=C["muted"], bold=True)
+    txt(p, 1316, 490, "+ Langkah", size=11, color=C["brand"], bold=True)
 
-    for i, (title, rows) in enumerate([("DIVISI (5)", 5), ("JENIS PENUGASAN (3)", 3)]):
-        x = 32 + i * 700
-        rect(F, x, 164, 676, 316, C["surface"], r=10, stroke=C["line"])
-        txt(F, x + 20, 182, title, 10, C["muted"], bold=True)
-        for r in range(rows):
-            ry = 210 + r * 44
-            hr(F, x, ry + 40, 676)
-            txt(F, x + 20, ry + 12, ["IT Infrastructure", "Application Development", "IT Governance",
-                                     "IT Security", "Service Desk"][r] if i == 0 else
-                ["Proyek", "Operasional", "Permintaan Layanan"][r], 12, C["ink"])
-            txt(F, x + 460, ry + 13, "3 pengguna · 12 penugasan" if i == 0 else "18 penugasan", 10, C["faint"])
-        rect(F, x + 20, 424, 500, 36, C["surface"], r=8, stroke=C["line"])
-        txt(F, x + 34, 434, "Nama baru", 12, C["faint"])
-        rect(F, x + 532, 424, 124, 36, C["brand"], r=8)
-        txt(F, x + 532, 434, "Tambah", 12, "#FFFFFF", w=124, bold=True)
-
-    rect(F, 32, 500, 1376, 340, C["surface"], r=10, stroke=C["line"])
-    txt(F, 52, 518, "PENGGUNA (8)", 10, C["muted"], bold=True)
-    rect(F, 32, 542, 1376, 36, C["hover"])
-    for nm, x in [("NAMA", 52), ("E-MAIL", 300), ("PERAN", 620), ("DIVISI", 780), ("STATUS", 1060)]:
-        txt(F, x, 552, nm, 10, C["muted"], bold=True)
-    people = [("Ayu Prameswari", "ADMIN", "Application Development"), ("Bagas Nurwanto", "MANAGER", "IT Infrastructure"),
-              ("Citra Halimah", "MANAGER", "Application Development"), ("Damar Prakoso", "PIC", "IT Infrastructure"),
-              ("Elang Saputra", "PIC", "IT Infrastructure"), ("Farah Nadhira", "PIC", "Application Development")]
-    for r, (nm, role, div) in enumerate(people):
-        ry = 578 + r * 40
-        hr(F, 32, ry + 36, 1376)
-        txt(F, 52, ry + 12, nm, 12, C["ink"])
-        txt(F, 300, ry + 12, nm.split()[0].lower() + "@example.com", 11, C["muted"])
-        txt(F, 620, ry + 12, role, 11, C["ink2"])
-        txt(F, 780, ry + 12, div, 11, C["muted"])
-        rect(F, 1060, ry + 10, 64, 20, C["brandTint"], r=10)
-        txt(F, 1070, ry + 13, "aktif", 10, C["brandDeep"])
-    annotation(F, "Tanpa hapus permanen: nonaktifkan (BR-25). Data nonaktif hilang dari dropdown pembuatan baru (BR-30).")
-
-
-# ================================================================ FRAME 06 — dashboard
-def frame_dash(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["canvas"]}})
-    navbar(F, "dash")
-    txt(F, 32, 92, "Dashboard", 24, C["ink"], bold=True)
-    txt(F, 32, 126, "Ringkasan progres · data sintetis · per 9 Desember 2026", 13, C["muted"])
-
-    kpis = [("TOTAL AKTIF", "32", C["ink"]), ("DIKERJAKAN", "18", C["IPR"]), ("TERLAMBAT", "6", C["CAN"]),
-            ("MENUNGGU VERIFIKASI", "3", C["VRF"]), ("SELESAI BULAN INI", "7", C["DON"])]
-    for i, (label, val, col) in enumerate(kpis):
-        x = 32 + i * 276
-        rect(F, x, 164, 260, 108, C["surface"], r=12, stroke=C["line"])
-        rect(F, x, 164, 4, 108, col, r=2)
-        txt(F, x + 20, 184, label, 9, C["muted"], bold=True)
-        txt(F, x + 20, 204, val, 32, col, bold=True)
-        txt(F, x + 20, 244, "klik untuk memfilter daftar", 10, C["faint"])
-
-    rect(F, 32, 296, 900, 268, C["surface"], r=12, stroke=C["line"])
-    txt(F, 52, 314, "Tren penyelesaian per bulan", 13, C["ink"], bold=True)
-    txt(F, 52, 334, "jumlah penugasan berstatus DON", 10, C["faint"])
-    heights = [40, 62, 48, 84, 70, 96]
-    for i, h in enumerate(heights):
-        bx = 72 + i * 92
-        rect(F, bx, 520 - h, 56, h, C["brand"], r=6)
-        txt(F, bx, 528, ["Jul", "Agu", "Sep", "Okt", "Nov", "Des"][i], 10, C["faint"])
-
-    rect(F, 956, 296, 452, 268, C["surface"], r=12, stroke=C["line"])
-    txt(F, 976, 314, "Sebaran status", 13, C["ink"], bold=True)
-    dist = [("IPR", 18), ("DON", 7), ("VRF", 3), ("CAN", 3), ("PLN", 2), ("NST", 2), ("HLD", 2), ("WTG", 1)]
-    for i, (code, n) in enumerate(dist):
-        y = 344 + i * 26
-        txt(F, 976, y, code, 10, C["ink2"], bold=True)
-        rect(F, 1016, y + 3, n * 18, 12, C[code], r=3)
-        txt(F, 1016 + n * 18 + 8, y, str(n), 10, C["faint"])
-
-    rect(F, 32, 584, 660, 256, C["surface"], r=12, stroke=C["line"])
-    txt(F, 52, 602, "Beban per PIC", 13, C["ink"], bold=True)
-    txt(F, 52, 622, "aktivitas aktif yang belum selesai", 10, C["faint"])
-    for i, (nm, n) in enumerate([("Farah N.", 9), ("Damar P.", 7), ("Elang S.", 6), ("Gita L.", 4), ("Hendra W.", 3)]):
-        y = 650 + i * 36
-        txt(F, 52, y, nm, 11, C["ink2"])
-        rect(F, 150, y + 2, n * 44, 14, C["brandSoft"], r=7)
-        txt(F, 158 + n * 44, y, str(n), 10, C["faint"])
-
-    rect(F, 716, 584, 692, 256, C["surface"], r=12, stroke=C["line"])
-    txt(F, 736, 602, "Terlambat per divisi", 13, C["ink"], bold=True)
-    txt(F, 736, 622, "penugasan lewat tenggat dan belum selesai", 10, C["faint"])
-    for i, (nm, n) in enumerate([("IT Infrastructure", 3), ("Service Desk", 2), ("Application Dev", 1)]):
-        y = 656 + i * 46
-        txt(F, 736, y, nm, 11, C["ink2"])
-        rect(F, 900, y + 2, n * 70, 16, C["CAN"], r=8)
-        txt(F, 908 + n * 70, y, str(n), 10, C["faint"])
-    annotation(F, "5 kartu KPI + 4 chart (batas v1: 6–8). Semua angka dihitung saat query, bukan kolom tersimpan (BR-39…BR-43).")
-
-
-# ================================================================ FRAME 07 — ubah status
-def frame_status(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["canvas"]}})
-    navbar(F, "penugasan")
-    rect(F, 0, 64, 1440, 836, C["ink"], opacity=0.4, name="overlay")
-    rect(F, 420, 150, 600, 560, C["surface"], r=14)
-    txt(F, 452, 178, "Ubah status aktivitas", 19, C["ink"], bold=True)
-    txt(F, 452, 206, "Langkah 3 · Pelaksanaan pemindahan data", 12, C["muted"])
-    hr(F, 452, 234, 536)
-
-    txt(F, 452, 252, "Status saat ini", 10, C["faint"])
-    badge(F, 452, 272, "IPR")
-
-    txt(F, 452, 316, "Pindah ke", 11, C["ink"], bold=True)
-    opts = [("DON", "Selesai", False), ("WTG", "Menunggu pihak lain", True),
-            ("HLD", "Ditahan", True), ("CAN", "Dibatalkan", True)]
-    for i, (code, label, need_note) in enumerate(opts):
-        y = 340 + i * 52
-        on = code == "DON"
-        rect(F, 452, y, 536, 44, C["brandTint"] if on else C["surface"], r=8,
-             stroke=C["brand"] if on else C["line"])
-        rect(F, 466, y + 13, 18, 18, C["surface"], r=9, stroke=C["brand"] if on else C["line"])
-        if on:
-            rect(F, 471, y + 18, 8, 8, C["brand"], r=4)
-        txt(F, 496, y + 13, label, 13, C["ink"], bold=on)
-        badge(F, 880, y + 10, code)
-        if need_note:
-            txt(F, 496, y + 29, "wajib mengisi catatan alasan", 9, C["faint"])
-
-    txt(F, 452, 556, "Catatan", 11, C["ink"], bold=True)
-    rect(F, 452, 576, 536, 56, C["surface"], r=8, stroke=C["line"])
-    txt(F, 466, 588, "Pekerjaan selesai diuji pada lingkungan staging.", 11, C["ink2"])
-
-    rect(F, 872, 650, 84, 38, C["surface"], r=8, stroke=C["line"])
-    txt(F, 872, 661, "Batal", 12, C["ink2"], w=84)
-    rect(F, 968, 650, 116, 38, C["brand"], r=8)
-    txt(F, 968, 661, "Simpan", 12, "#FFFFFF", w=116, bold=True)
-    annotation(F, "Transisi di luar tabel C.2 ditolak 422 (BR-14). DON diblokir bila pendahulu belum DON (BR-17).")
-
-
-# ================================================================ FRAME 08 — states
-def frame_states(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["canvas"]}})
-    txt(F, 32, 40, "Keadaan Antarmuka", 24, C["ink"], bold=True)
-    txt(F, 32, 74, "Empty · Loading · Error — dirancang, bukan diimprovisasi", 13, C["muted"])
-
-    # empty
-    rect(F, 32, 116, 440, 660, C["surface"], r=12, stroke=C["line"])
-    txt(F, 52, 136, "KOSONG", 10, C["muted"], bold=True)
-    rect(F, 176, 260, 152, 104, C["canvas"], r=12)
-    rect(F, 216, 296, 72, 10, C["line"], r=5)
-    rect(F, 216, 316, 52, 10, C["line"], r=5)
-    txt(F, 152, 392, "Belum ada penugasan", 15, C["ink"], bold=True)
-    txt(F, 120, 418, "Mulai dengan membuat penugasan pertama.", 11, C["muted"], w=280)
-    rect(F, 168, 452, 168, 40, C["brand"], r=8)
-    txt(F, 168, 464, "Penugasan baru", 12, "#FFFFFF", w=168, bold=True)
-
-    # loading
-    rect(F, 500, 116, 440, 660, C["surface"], r=12, stroke=C["line"])
-    txt(F, 520, 136, "MEMUAT", 10, C["muted"], bold=True)
-    for i in range(6):
-        y = 200 + i * 60
-        rect(F, 520, y, 88, 12, C["hover"], r=4)
-        rect(F, 628, y, 240, 12, C["hover"], r=4)
-        rect(F, 888, y, 32, 12, C["hover"], r=4)
-    rect(F, 520, 600, 400, 3, C["line"], r=2)
-    rect(F, 520, 600, 160, 3, C["brand"], r=2)
-    txt(F, 520, 616, "Memuat penugasan…", 11, C["muted"])
-    txt(F, 520, 700, "Skeleton bar, bukan spinner: tata letak tidak melompat.", 10, C["faint"], w=400)
-
-    # error
-    rect(F, 968, 116, 440, 660, C["surface"], r=12, stroke=C["line"])
-    txt(F, 988, 136, "GALAT", 10, C["muted"], bold=True)
-    rect(F, 1148, 260, 80, 80, "#FEF2F2", r=40)
-    txt(F, 1178, 286, "!", 30, C["CAN"], bold=True)
-    txt(F, 1088, 372, "Gagal memuat data", 15, C["ink"], bold=True)
-    txt(F, 1036, 398, "Koneksi ke server terputus. Periksa jaringan lalu coba lagi.", 11, C["muted"], w=320)
-    txt(F, 1036, 436, "Kode: INTERNAL · req 01HQ8…", 10, C["faint"])
-    rect(F, 1132, 468, 152, 40, C["surface"], r=8, stroke=C["line"])
-    txt(F, 1132, 480, "Coba lagi", 12, C["ink2"], w=152)
-    txt(F, 1036, 700, "Pesan tidak membocorkan detail teknis (NFR-14).", 10, C["faint"], w=340)
-    annotation(F, "Tiga keadaan wajib untuk setiap layar berdata. Kegagalan menampilkan request_id agar bisa dilacak di log.")
-
-
-# ================================================================ FRAME 09/10 — mobile
-def frame_mobile_list(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["canvas"]}})
-    rect(F, 0, 0, 390, 60, C["surface"])
-    hr(F, 0, 59, 390)
-    rect(F, 16, 18, 22, 22, C["brand"], r=7)
-    txt(F, 44, 20, "OptiTask", 14, C["ink"], bold=True)
-    txt(F, 330, 22, "≡", 16, C["ink2"])
-    txt(F, 16, 78, "Penugasan", 20, C["ink"], bold=True)
-    txt(F, 16, 106, "40 penugasan", 11, C["muted"])
-    rect(F, 290, 76, 84, 34, C["brand"], r=8)
-    txt(F, 290, 86, "+ Baru", 12, "#FFFFFF", w=84, bold=True)
-    rect(F, 16, 130, 358, 38, C["surface"], r=8, stroke=C["line"])
-    txt(F, 28, 140, "Cari penugasan", 11, C["faint"])
-
-    for i in range(6):
-        y = 182 + i * 96
-        rect(F, 16, y, 358, 84, C["surface"], r=10, stroke=C["line"])
-        txt(F, 30, y + 12, f"ASG-000{i + 1:02d}", 10, C["muted"])
-        badge(F, 268, y + 10, ["IPR", "VRF", "PLN", "NST", "WTG", "DON"][i])
-        txt(F, 30, y + 30, "Migrasi layanan berkas", 12, C["ink"], w=230, bold=True)
-        txt(F, 30, y + 52, "IT Infra · Damar P.", 10, C["faint"])
-        txt(F, 30, y + 66, "Tenggat 2026-12-08", 10, C["muted"])
-    annotation(F, "< 768px: daftar satu kolom, detail dibuka sebagai halaman penuh (NFR-20).", w=390, y=800)
-
-
-def frame_mobile_detail(F):
-    cmds.append({"command": "node.set", "params": {"id": F, "fill": C["canvas"]}})
-    rect(F, 0, 0, 390, 60, C["surface"])
-    hr(F, 0, 59, 390)
-    txt(F, 16, 20, "← Penugasan", 12, C["brand"], bold=True)
-    txt(F, 16, 78, "ASG-00012", 10, C["muted"])
-    txt(F, 16, 96, "Migrasi layanan berkas ke penyimpanan terpusat", 16, C["ink"], w=350, bold=True)
-    badge(F, 16, 160, "VRF")
-    rect(F, 132, 160, 92, 24, C["surface"], r=12, stroke="#FCA5A5")
-    txt(F, 144, 165, "TERLAMBAT", 9, C["CAN"], bold=True)
-
-    for i, (k, v) in enumerate([("Divisi", "IT Infrastructure"), ("Jenis", "Proyek"),
-                                ("PIC utama", "Damar Prakoso"), ("Tenggat", "2026-12-08")]):
-        txt(F, 16, 208 + i * 40, k, 10, C["faint"])
-        txt(F, 16, 222 + i * 40, v, 12, C["ink"])
-
-    txt(F, 16, 388, "AKTIVITAS (4)", 10, C["muted"], bold=True)
-    for i, (seq, label, st) in enumerate([("1", "Penyiapan dokumen", "DON"), ("2", "Koordinasi unit", "DON"),
-                                          ("3", "Pemindahan data", "IPR"), ("4", "Pengujian hasil", "NST")]):
-        y = 412 + i * 78
+    steps = [
+        ("1", "Penyiapan dokumen teknis", "Damar P.", "DON"),
+        ("2", "Koordinasi jadwal dengan unit", "Citra H.", "DON"),
+        ("3", "Pemindahan data tahap 1", "Damar P.", "IPR"),
+        ("4", "Pengujian akses & serah terima", "Citra H.", "NST"),
+    ]
+    for i, (seq, lbl, pic, st) in enumerate(steps):
+        sy = 520 + i * 62
         if i < 3:
-            rect(F, 27, y + 24, 2, 54, C["line"])
-        rect(F, 18, y + 8, 20, 20, C["surface"], r=10, stroke=C[st])
-        txt(F, 23, y + 12, seq, 9, C[st], bold=True)
-        txt(F, 50, y + 8, label, 12, C["ink"], w=220)
-        badge(F, 280, y + 6, st)
+            rect(p, 1033, sy + 24, 2, 38, fill=C["line"])
+        rect(p, 1022, sy + 2, 24, 24, fill=STATUS_TINT[st], r=12, stroke=C[st], stroke_w=1)
+        txt(p, 1022, sy + 2, seq, size=10, color=C[st], w=24, h=24, bold=True, align="center", valign="middle")
+        txt(p, 1056, sy + 2, lbl, size=12, color=C["ink"], w=200, bold=True)
+        txt(p, 1056, sy + 20, pic, size=11, color=C["faint"])
+        badge(p, 1266, sy + 4, st)
 
-    rect(F, 16, 760, 358, 44, C["brand"], r=10)
-    txt(F, 16, 773, "Sahkan penyelesaian", 13, "#FFFFFF", w=358, bold=True)
-    annotation(F, "Aksi utama menempel di bawah, tetap satu tangan (NFR-23).", w=390, y=830)
+    # Bottom action bar inside detail panel
+    hr(p, 1022, 774, 362)
+    button(p, 1022, 790, 210, 40, "Sahkan / Ubah Status", primary=True, target_key="07_status", hs_label="ubah status / verifikasi")
+    button(p, 1244, 790, 140, 40, "Edit Metadata", primary=False)
+
+
+# ================================================================ 04 · Modal Form
+def frame_form(p):
+    frame_list(p)
+    rect(p, 0, 0, 1440, 900, fill=C["dark"], opacity=0.45)
+    rect(p, 370, 130, 700, 630, fill=C["surface"], r=16, stroke=C["line"], effects=SHADOW_LG)
+
+    txt(p, 402, 162, "Penugasan baru", size=20, bold=True)
+    txt(p, 402, 190, "Kode ASG-xxxxx dibuat otomatis di dalam transaksi saat disimpan (BR-01).", size=12, color=C["muted"])
+    txt(p, 1024, 164, "✕", size=16, color=C["muted"], w=24, h=24, align="center", valign="middle")
+    hotspot(p, 1018, 158, 36, 36, "02_list", "tutup modal form")
+
+    hr(p, 370, 224, 700)
+
+    txt(p, 402, 244, "Judul penugasan *", size=11, bold=True)
+    rect(p, 402, 266, 636, 40, fill=C["surface"], r=8, stroke=C["brand"], stroke_w=2)
+    txt(p, 416, 277, "Pembaruan kebijakan akses VPN internal", size=13, color=C["ink"])
+
+    fields = [
+        ("Divisi *", "IT Infrastructure", 402, 326),
+        ("Jenis Penugasan *", "Operasional", 732, 326),
+        ("PIC Utama *", "Damar Pratama", 402, 406),
+        ("Tenggat *", "2026-12-30", 732, 406),
+    ]
+    for lbl, val, fx, fy in fields:
+        txt(p, fx, fy, lbl, size=11, bold=True)
+        rect(p, fx, fy + 22, 306, 40, fill=C["surface"], r=8, stroke=C["line"])
+        txt(p, fx + 14, fy + 33, val, size=13, color=C["ink"])
+
+    txt(p, 402, 488, "Anggota tim (opsional)", size=11, bold=True)
+    rect(p, 402, 510, 636, 42, fill=C["surface"], r=8, stroke=C["line"])
+    rect(p, 412, 519, 110, 24, fill=C["brandTint"], r=12, stroke=C["brandSoft"])
+    txt(p, 412, 519, "Citra H.  ×", size=11, color=C["brandDeep"], w=110, h=24, align="center", valign="middle")
+    rect(p, 530, 519, 110, 24, fill=C["brandTint"], r=12, stroke=C["brandSoft"])
+    txt(p, 530, 519, "Farah N.  ×", size=11, color=C["brandDeep"], w=110, h=24, align="center", valign="middle")
+
+    txt(p, 402, 570, "Catatan / ringkasan", size=11, bold=True)
+    rect(p, 402, 592, 636, 72, fill=C["surface"], r=8, stroke=C["line"])
+    txt(p, 416, 604, "Koordinasikan jadwal pemeliharaan dengan tim jaringan.", size=12, color=C["faint"])
+
+    hr(p, 370, 686, 700)
+    button(p, 796, 702, 100, 38, "Batal", primary=False, target_key="02_list", hs_label="batal form")
+    button(p, 908, 702, 130, 38, "Simpan", primary=True, target_key="03_detail", hs_label="simpan penugasan baru")
+
+
+# ================================================================ 05 · Data Referensi
+def frame_master(p):
+    shell(p, "master", "Data Referensi", "Divisi, jenis penugasan, dan daftar pengguna aktif.", None, None)
+
+    # Divisi card
+    rect(p, 272, 92, 556, 330, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 294, 112, "DIVISI (5)", size=11, color=C["muted"], bold=True)
+    hr(p, 272, 142, 556)
+    divs = [
+        ("IT Infrastructure", "2 pengguna · 11 penugasan"),
+        ("Application Development", "2 pengguna · 9 penugasan"),
+        ("IT Governance", "1 pengguna · 7 penugasan"),
+        ("IT Security", "2 pengguna · 7 penugasan"),
+        ("Service Desk", "1 pengguna · 6 penugasan"),
+    ]
+    for i, (nm, cnt) in enumerate(divs):
+        dy = 143 + i * 42
+        txt(p, 294, dy + 12, nm, size=13, color=C["ink"], bold=True)
+        txt(p, 620, dy + 13, cnt, size=11, color=C["faint"], w=186, align="right")
+        hr(p, 272, dy + 42, 556)
+    rect(p, 292, 366, 396, 38, fill=C["canvas"], r=8, stroke=C["line"])
+    txt(p, 306, 376, "Nama divisi baru...", size=12, color=C["faint"])
+    button(p, 700, 366, 108, 38, "Tambah", primary=True)
+
+    # Jenis card
+    rect(p, 852, 92, 556, 330, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 874, 112, "JENIS PENUGASAN (3)", size=11, color=C["muted"], bold=True)
+    hr(p, 852, 142, 556)
+    for i, (nm, cnt) in enumerate([("Proyek", "15 penugasan"), ("Operasional", "14 penugasan"), ("Permintaan Layanan", "11 penugasan")]):
+        ty = 143 + i * 48
+        txt(p, 874, ty + 15, nm, size=13, color=C["ink"], bold=True)
+        txt(p, 1220, ty + 16, cnt, size=11, color=C["faint"], w=166, align="right")
+        hr(p, 852, ty + 48, 556)
+    rect(p, 872, 366, 396, 38, fill=C["canvas"], r=8, stroke=C["line"])
+    txt(p, 886, 376, "Nama jenis penugasan baru...", size=12, color=C["faint"])
+    button(p, 1280, 366, 108, 38, "Tambah", primary=True)
+
+    # Users table
+    rect(p, 272, 444, 1136, 414, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 294, 464, "PENGGUNA AKTIF (8)", size=11, color=C["muted"], bold=True)
+    rect(p, 272, 492, 1136, 36, fill=C["hover"])
+    hr(p, 272, 492, 1136)
+    hr(p, 272, 528, 1136)
+    for cx, lbl in [(294, "NAMA"), (520, "E-MAIL"), (780, "PERAN"), (940, "DIVISI"), (1260, "STATUS")]:
+        txt(p, cx, 504, lbl, size=10, color=C["muted"], bold=True)
+
+    usrs = [
+        ("Ayu Prameswari", "ayu@example.com", "ADMIN", "IT Governance"),
+        ("Budi Santoso", "budi@example.com", "MANAGER", "IT Infrastructure"),
+        ("Citra Hartono", "citra@example.com", "MANAGER", "Application Development"),
+        ("Damar Pratama", "damar@example.com", "PIC", "IT Infrastructure"),
+        ("Elang Saputra", "elang@example.com", "PIC", "Service Desk"),
+        ("Farah Nabila", "farah@example.com", "PIC", "Application Development"),
+    ]
+    for i, (nm, em, rl, dv) in enumerate(usrs):
+        uy = 529 + i * 52
+        txt(p, 294, uy + 17, nm, size=13, bold=True)
+        txt(p, 520, uy + 18, em, size=12, color=C["ink2"])
+        rect(p, 780, uy + 14, 82, 24, fill=C["brandTint"] if rl == "ADMIN" else C["canvas"], r=12, stroke=C["line"])
+        txt(p, 780, uy + 14, rl, size=10, color=C["brandDeep"] if rl == "ADMIN" else C["ink2"], w=82, h=24, bold=True, align="center", valign="middle")
+        txt(p, 940, uy + 18, dv, size=12, color=C["ink2"])
+        rect(p, 1260, uy + 22, 8, 8, fill=C["DON"], r=4)
+        txt(p, 1276, uy + 18, "Aktif", size=12, color=C["DON"], bold=True)
+        hr(p, 272, uy + 52, 1136)
+
+
+# ================================================================ 06 · Dashboard
+def frame_dash(p):
+    shell(p, "dashboard", "Dashboard", "Ringkasan KPI & beban kerja (mengacu docs/kpi.md)", "+ Penugasan baru", "04_form")
+
+    kpis = [
+        ("TOTAL AKTIF", "32", "+4 minggu ini", C["brand"], "02_list"),
+        ("DIKERJAKAN", "18", "56% dari aktif", C["IPR"], "02_list"),
+        ("TERLAMBAT", "6", "Overdue rate 24%", C["CAN"], "02_list"),
+        ("MENUNGGU VERIFIKASI", "3", "Perlu pengesahan", C["VRF"], "03_detail"),
+        ("SELESAI BULAN INI", "7", "Avg cycle 6 hari", C["DON"], "02_list"),
+    ]
+    for i, (lbl, val, sub, col, target_k) in enumerate(kpis):
+        kx = 272 + i * 230
+        rect(p, kx, 92, 214, 114, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+        rect(p, kx, 92, 214, 4, fill=col, r=2)
+        txt(p, kx + 18, 110, lbl, size=9, color=C["muted"], bold=True)
+        txt(p, kx + 18, 130, val, size=30, color=C["ink"], bold=True)
+        txt(p, kx + 18, 174, sub, size=11, color=col, bold=True)
+        hotspot(p, kx, 92, 214, 114, target_k, f"drill-down KPI {lbl}")
+
+    # Chart 1: Tren Bulanan
+    rect(p, 272, 226, 680, 300, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 296, 246, "Tren Penyelesaian Bulanan (FR-31)", size=14, bold=True)
+    txt(p, 296, 266, "Throughput penugasan masuk DON per bulan (Asia/Jakarta)", size=11, color=C["muted"])
+    months = [("Jul", 4, 62), ("Agu", 6, 94), ("Sep", 5, 78), ("Okt", 8, 126), ("Nov", 7, 110), ("Des", 10, 156)]
+    for i, (m, cnt, bh) in enumerate(months):
+        bx = 324 + i * 100
+        by = 468 - bh
+        rect(p, bx, by, 52, bh, fill=C["brand"], r=6)
+        txt(p, bx, by - 18, str(cnt), size=11, color=C["ink2"], w=52, bold=True, align="center")
+        txt(p, bx, 480, m, size=11, color=C["muted"], w=52, align="center")
+
+    # Chart 2: Sebaran Status
+    rect(p, 972, 226, 436, 300, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 996, 246, "Distribusi Status Penugasan", size=14, bold=True)
+    txt(p, 996, 266, "Komposisi 9 status tetap", size=11, color=C["muted"])
+    bars = [("IPR", 18, 240), ("DON", 7, 110), ("VRF", 3, 52), ("CAN", 3, 52), ("PLN", 2, 36), ("NST", 2, 36), ("HLD", 2, 36), ("WTG", 1, 20)]
+    for i, (st, cnt, bw) in enumerate(bars):
+        by = 300 + i * 26
+        txt(p, 996, by, st, size=11, color=C["ink2"], bold=True)
+        rect(p, 1044, by + 3, 280, 10, fill=C["hover"], r=5)
+        rect(p, 1044, by + 3, bw, 10, fill=C[st], r=5)
+        txt(p, 1336, by, str(cnt), size=11, color=C["muted"], w=44, align="right")
+
+    # Chart 3: Beban per PIC
+    rect(p, 272, 546, 558, 304, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 296, 566, "Beban Kerja per PIC (BR-43)", size=14, bold=True)
+    txt(p, 296, 586, "Aktivitas aktif yang belum selesai (status bukan DON/CAN)", size=11, color=C["muted"])
+    pics = [("Farah Nabila", 9, 250), ("Damar Pratama", 7, 195), ("Elang Saputra", 6, 168), ("Gita Lestari", 4, 112), ("Hendra Wijaya", 3, 84)]
+    for i, (nm, cnt, bw) in enumerate(pics):
+        py = 626 + i * 42
+        txt(p, 296, py, nm, size=12, color=C["ink2"])
+        rect(p, 430, py + 4, 310, 12, fill=C["hover"], r=6)
+        rect(p, 430, py + 4, bw, 12, fill=C["brandGlow"], r=6)
+        txt(p, 750, py, f"{cnt} akt", size=11, color=C["muted"], w=56, align="right")
+
+    # Chart 4: Status per Divisi
+    rect(p, 850, 546, 558, 304, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 874, 566, "Terlambat per Divisi (BR-39)", size=14, bold=True)
+    txt(p, 874, 586, "Penugasan melewati tenggat dan belum selesai", size=11, color=C["muted"])
+    for i, (dv, cnt, bw) in enumerate([("IT Infrastructure", 3, 210), ("Service Desk", 2, 140), ("Application Dev", 1, 70), ("IT Governance", 0, 0)]):
+        dy = 632 + i * 48
+        txt(p, 874, dy, dv, size=12, color=C["ink2"])
+        rect(p, 1020, dy + 4, 290, 12, fill=C["hover"], r=6)
+        if bw > 0:
+            rect(p, 1020, dy + 4, bw, 12, fill=C["CAN"], r=6)
+        txt(p, 1320, dy, str(cnt), size=12, color=C["CAN"] if cnt > 0 else C["muted"], w=56, bold=True, align="right")
+
+
+# ================================================================ 07 · Ubah Status
+def frame_status(p):
+    frame_detail(p)
+    rect(p, 0, 0, 1440, 900, fill=C["dark"], opacity=0.45)
+    rect(p, 430, 165, 580, 570, fill=C["surface"], r=16, stroke=C["line"], effects=SHADOW_LG)
+
+    txt(p, 462, 196, "Pengesahan Penyelesaian (VRF → DON)", size=19, bold=True)
+    txt(p, 462, 224, "ASG-00002 · Prosedur pencadangan kuartal IV (BR-51)", size=12, color=C["muted"])
+    hr(p, 430, 256, 580)
+
+    txt(p, 462, 276, "Pilih keputusan:", size=11, bold=True)
+    opts = [
+        (True, "Sahkan & Tutup (DON)", "Menyetujui penyelesaian seluruh aktivitas."),
+        (False, "Kembalikan ke In Progress (IPR)", "Revisi diperlukan sebelum disahkan."),
+    ]
+    for i, (on, lbl, desc) in enumerate(opts):
+        oy = 300 + i * 68
+        rect(p, 462, oy, 516, 58, fill=C["brandTint"] if on else C["surface"], r=10, stroke=C["brand"] if on else C["line"], stroke_w=2 if on else 1)
+        rect(p, 480, oy + 20, 18, 18, fill=C["surface"], r=9, stroke=C["brand"] if on else C["faint"], stroke_w=2)
+        if on:
+            rect(p, 485, oy + 25, 8, 8, fill=C["brand"], r=4)
+        txt(p, 510, oy + 11, lbl, size=13, color=C["ink"], bold=True)
+        txt(p, 510, oy + 31, desc, size=11, color=C["muted"])
+
+    txt(p, 462, 448, "Tautan dokumen / berita acara (opsional, BR-55)", size=11, bold=True)
+    rect(p, 462, 470, 516, 38, fill=C["surface"], r=8, stroke=C["line"])
+    txt(p, 476, 480, "https://docs.example.com/ba-2026-014", size=12, color=C["ink"])
+
+    txt(p, 462, 524, "Catatan verifikasi *", size=11, bold=True)
+    rect(p, 462, 546, 516, 78, fill=C["surface"], r=8, stroke=C["line"])
+    txt(p, 476, 558, "Sesuai berita acara pengujian BA-2026-014.", size=12, color=C["ink2"])
+
+    hr(p, 430, 650, 580)
+    button(p, 766, 668, 96, 38, "Batal", primary=False, target_key="03_detail", hs_label="batal verifikasi")
+    button(p, 874, 668, 104, 38, "Sahkan", primary=True, target_key="03_detail", hs_label="simpan verifikasi")
+
+
+# ================================================================ 08 · Empty / Loading / Error
+def frame_states(p):
+    rect(p, 0, 0, 1440, 900, fill=C["canvas"])
+    rect(p, 0, 0, 1440, 76, fill=C["surface"], stroke=C["line"])
+    txt(p, 48, 22, "Tiga Keadaan Wajib UI (Empty · Loading · Error)", size=20, bold=True)
+    txt(p, 48, 48, "Rujukan implementasi loading.tsx, error.tsx, dan empty state pada tiap modul.", size=12, color=C["muted"])
+
+    # Card 1: Empty
+    rect(p, 48, 112, 420, 420, fill=C["surface"], r=14, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 72, 134, "1. EMPTY STATE", size=10, color=C["muted"], bold=True)
+    rect(p, 224, 200, 68, 68, fill=C["brandTint"], r=34)
+    txt(p, 224, 200, "∅", size=24, color=C["brand"], w=68, h=68, align="center", valign="middle")
+    txt(p, 78, 290, "Belum ada penugasan", size=16, w=360, bold=True, align="center")
+    txt(p, 78, 318, "Mulai dengan membuat penugasan pertama atau ubah filter pencarian Anda.", size=12, color=C["muted"], w=360, align="center")
+    button(p, 178, 382, 160, 38, "+ Penugasan baru", primary=True)
+
+    # Card 2: Skeleton Loading
+    rect(p, 510, 112, 420, 420, fill=C["surface"], r=14, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 534, 134, "2. LOADING SKELETON", size=10, color=C["muted"], bold=True)
+    for i in range(6):
+        sy = 186 + i * 50
+        rect(p, 534, sy, 68, 14, fill=C["hover"], r=6)
+        rect(p, 616, sy, 210, 14, fill=C["hover"], r=6)
+        rect(p, 840, sy, 64, 20, fill=C["hover"], r=10)
+        hr(p, 534, sy + 36, 372)
+
+    # Card 3: Error State
+    rect(p, 972, 112, 420, 420, fill=C["surface"], r=14, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 996, 134, "3. ERROR STATE", size=10, color=C["muted"], bold=True)
+    rect(p, 1148, 198, 68, 68, fill=STATUS_TINT["CAN"], r=34)
+    txt(p, 1148, 198, "!", size=26, color=C["CAN"], w=68, h=68, bold=True, align="center", valign="middle")
+    txt(p, 1002, 288, "Gagal memuat data", size=16, w=360, bold=True, align="center")
+    txt(p, 1002, 316, "Terjadi gangguan koneksi ke server basis data.", size=12, color=C["muted"], w=360, align="center")
+    txt(p, 1002, 344, "request_id: 01HQ8Z9X2K", size=11, color=C["faint"], w=360, align="center")
+    button(p, 1112, 388, 140, 38, "Coba lagi", primary=True)
+
+
+# ================================================================ 09 · Mobile Daftar
+def frame_mobile_list(p):
+    rect(p, 0, 0, 390, 860, fill=C["canvas"])
+    rect(p, 0, 0, 390, 60, fill=C["surface"], stroke=C["line"])
+    rect(p, 16, 16, 28, 28, fill=C["brand"], r=8)
+    txt(p, 54, 20, "Penugasan", size=16, bold=True)
+    button(p, 294, 14, 80, 32, "+ Baru", primary=True, target_key="04_form", hs_label="mobile baru")
+
+    rect(p, 16, 74, 358, 38, fill=C["surface"], r=8, stroke=C["line"])
+    txt(p, 28, 84, "Cari kode atau judul...", size=12, color=C["faint"])
+
+    cards = [
+        ("ASG-00001", "Migrasi layanan berkas terpusat", "IT Infra · Damar P.", "IPR", True),
+        ("ASG-00002", "Prosedur pencadangan kuartal IV", "App Dev · Farah N.", "VRF", False),
+        ("ASG-00003", "Perbaikan integrasi antrean pesan", "IT Gov · Gita L.", "PLN", False),
+        ("ASG-00004", "Penyusunan katalog layanan TI", "IT Security · Hendra W.", "NST", False),
+        ("ASG-00005", "Peninjauan hak akses triwulan", "Service Desk · Elang S.", "WTG", False),
+    ]
+    for i, (code, title, sub, st, late) in enumerate(cards):
+        cy = 128 + i * 136
+        rect(p, 16, cy, 358, 122, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+        txt(p, 32, cy + 16, code, size=11, color=C["brand"], bold=True)
+        if late:
+            rect(p, 284, cy + 14, 74, 20, fill=STATUS_TINT["CAN"], r=10)
+            txt(p, 284, cy + 14, "Terlambat", size=9, color=C["CAN"], w=74, h=20, bold=True, align="center", valign="middle")
+        txt(p, 32, cy + 38, title, size=14, color=C["ink"], w=324, bold=True)
+        txt(p, 32, cy + 62, sub, size=11, color=C["muted"])
+        badge(p, 32, cy + 84, st)
+        if i == 0:
+            hotspot(p, 16, cy, 358, 122, "10_mob_detail", "buka detail mobile")
+
+
+# ================================================================ 10 · Mobile Detail
+def frame_mobile_detail(p):
+    rect(p, 0, 0, 390, 860, fill=C["canvas"])
+    rect(p, 0, 0, 390, 60, fill=C["surface"], stroke=C["line"])
+    txt(p, 16, 20, "← Penugasan", size=14, color=C["brand"], bold=True)
+    hotspot(p, 10, 12, 118, 36, "09_mob_list", "kembali ke daftar mobile")
+
+    rect(p, 16, 76, 358, 250, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 32, 94, "ASG-00001", size=11, color=C["brand"], bold=True)
+    txt(p, 32, 114, "Migrasi layanan berkas terpusat", size=17, w=326, bold=True)
+    badge(p, 32, 164, "IPR")
+    hr(p, 32, 204, 326)
+    txt(p, 32, 220, "PIC UTAMA", size=10, color=C["faint"], bold=True)
+    txt(p, 32, 236, "Damar Pratama", size=13)
+    txt(p, 210, 220, "TENGGAT", size=10, color=C["faint"], bold=True)
+    txt(p, 210, 236, "2026-12-18", size=13)
+    txt(p, 32, 272, "DIVISI", size=10, color=C["faint"], bold=True)
+    txt(p, 32, 288, "IT Infrastructure", size=13)
+
+    rect(p, 16, 342, 358, 390, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
+    txt(p, 32, 362, "LINIMASA AKTIVITAS (4)", size=10, color=C["muted"], bold=True)
+    for i, (seq, lbl, st) in enumerate([
+        ("1", "Penyiapan dokumen teknis", "DON"),
+        ("2", "Koordinasi jadwal unit", "DON"),
+        ("3", "Pemindahan data tahap 1", "IPR"),
+        ("4", "Pengujian & serah terima", "NST"),
+    ]):
+        sy = 396 + i * 80
+        if i < 3:
+            rect(p, 43, sy + 24, 2, 56, fill=C["line"])
+        rect(p, 32, sy + 2, 24, 24, fill=STATUS_TINT[st], r=12, stroke=C[st], stroke_w=1)
+        txt(p, 32, sy + 2, seq, size=10, color=C[st], w=24, h=24, bold=True, align="center", valign="middle")
+        txt(p, 66, sy + 2, lbl, size=12, color=C["ink"], w=175, bold=True)
+        badge(p, 244, sy + 2, st)
+
+    # Sticky bottom CTA (one-handed, NFR-23)
+    rect(p, 0, 772, 390, 88, fill=C["surface"], stroke=C["line"], effects=SHADOW_MD)
+    button(p, 16, 792, 358, 46, "Ubah Status / Sahkan", primary=True, target_key="07_status", hs_label="mobile ubah status")
 
 
 # ================================================================ build
 FRAMES = [
-    ("00 · Design System", 1440, 900, frame_tokens),
-    ("01 · Login", 1440, 900, frame_login),
-    ("02 · Daftar Penugasan", 1440, 900, frame_list),
-    ("03 · Detail + Linimasa", 1440, 900, frame_detail),
-    ("04 · Modal Form", 1440, 900, frame_form),
-    ("05 · Data Referensi", 1440, 900, frame_master),
-    ("06 · Dashboard", 1440, 900, frame_dash),
-    ("07 · Ubah Status", 1440, 900, frame_status),
-    ("08 · Empty / Loading / Error", 1440, 900, frame_states),
-    ("09 · Mobile · Daftar", 390, 860, frame_mobile_list),
-    ("10 · Mobile · Detail", 390, 860, frame_mobile_detail),
+    ("00_tokens", "00 · Design System", 1440, 900, frame_tokens),
+    ("01_login", "01 · Login", 1440, 900, frame_login),
+    ("02_list", "02 · Daftar Penugasan", 1440, 900, frame_list),
+    ("03_detail", "03 · Detail + Linimasa", 1440, 900, frame_detail),
+    ("04_form", "04 · Modal Form", 1440, 900, frame_form),
+    ("05_master", "05 · Data Referensi", 1440, 900, frame_master),
+    ("06_dash", "06 · Dashboard", 1440, 900, frame_dash),
+    ("07_status", "07 · Ubah Status", 1440, 900, frame_status),
+    ("08_states", "08 · Empty / Loading / Error", 1440, 900, frame_states),
+    ("09_mob_list", "09 · Mobile · Daftar", 390, 860, frame_mobile_list),
+    ("10_mob_detail", "10 · Mobile · Detail", 390, 860, frame_mobile_detail),
 ]
 
 
-def run(script, path_in, path_out):
+def run_cli(script: list[dict], path_in: str | None, path_out: str):
     sp = os.path.join(TMP, "script.json")
     with open(sp, "w", encoding="utf-8") as f:
         json.dump(script, f)
@@ -620,39 +843,91 @@ def run(script, path_in, path_out):
     if res.returncode != 0:
         print(res.stdout[-2000:], res.stderr[-2000:])
         sys.exit(1)
-    fails = [ln for ln in res.stdout.splitlines() if '"ok":false' in ln]
-    return len(res.stdout.splitlines()), fails
+    lines = res.stdout.splitlines()
+    results = []
+    fails = []
+    for ln in lines:
+        try:
+            obj = json.loads(ln)
+            results.append(obj)
+            if not obj.get("ok"):
+                fails.append(ln)
+        except json.JSONDecodeError:
+            fails.append(ln)
+    return results, fails
 
 
 def main():
     os.makedirs(TMP, exist_ok=True)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    os.makedirs(PREVIEW_DIR, exist_ok=True)
 
-    # tahap 1 — frame
+    # Tahap 1: Buat 11 frame
     stage1 = []
     x = 0
-    for name, w, h, _ in FRAMES:
+    for _, name, w, h, _ in FRAMES:
         stage1.append({"command": "frame.create", "params": {"name": name, "x": x, "y": 0, "width": w, "height": h}})
         x += w + 120
     p1 = os.path.join(TMP, "p1.figcraft")
-    n1, f1 = run(stage1, None, p1)
-    print(f"tahap 1: {n1} perintah, gagal {len(f1)}")
+    r1, f1 = run_cli(stage1, None, p1)
+    print(f"tahap 1 (frame): {len(r1)} perintah, gagal {len(f1)}")
 
-    # id frame mengikuti urutan pembuatan, dimulai dari 2
-    ids = [2 + i for i in range(len(FRAMES))]
+    frame_map = {key: res["result"]["id"] for (key, _, _, _, _), res in zip(FRAMES, r1)}
 
-    # tahap 2 — isi
+    # Tahap 2: Isi konten frame & kumpulkan index hotspot
     cmds.clear()
-    for (name, w, h, fn), fid in zip(FRAMES, ids):
-        fn(fid)
-    p2 = os.path.join(TMP, "p2.figcraft")
-    n2, f2 = run(cmds, p1, p2)
-    print(f"tahap 2: {n2} perintah, gagal {len(f2)}")
-    for ln in f2[:5]:
-        print("  ", ln)
+    hotspots.clear()
+    for key, _, _, _, fn in FRAMES:
+        fn(frame_map[key])
 
-    shutil.copy2(p2, OUT)
+    p2 = os.path.join(TMP, "p2.figcraft")
+    r2, f2 = run_cli(cmds, p1, p2)
+    print(f"tahap 2 (konten): {len(r2)} perintah, gagal {len(f2)}")
+    for ln in f2[:5]:
+        print("  err2:", ln)
+
+    # Tahap 3: Pasang prototype flow + interaksi klik langsung di .figcraft
+    stage3 = [
+        {"command": "proto.settings", "params": {"device": "Custom size", "width": 1440, "height": 900}},
+        {"command": "proto.flow.add", "params": {"start": frame_map["01_login"], "name": "Alur Utama (Login)"}},
+        {"command": "proto.flow.add", "params": {"start": frame_map["02_list"], "name": "Alur Penugasan"}},
+        {"command": "proto.flow.add", "params": {"start": frame_map["09_mob_list"], "name": "Alur Mobile"}},
+    ]
+    for hs_name, cmd_idx, target_key in hotspots:
+        hs_id = r2[cmd_idx].get("result", {}).get("id")
+        dest_id = frame_map[target_key]
+        if hs_id and dest_id:
+            stage3.append(
+                {
+                    "command": "proto.interaction.add",
+                    "params": {
+                        "id": hs_id,
+                        "trigger": {"type": "onClick"},
+                        "action": {"type": "navigate", "dest": dest_id},
+                        "transition": {"type": "dissolve", "durationMs": 140},
+                    },
+                }
+            )
+
+    p3 = os.path.join(TMP, "p3.figcraft")
+    r3, f3 = run_cli(stage3, p2, p3)
+    print(f"tahap 3 (prototype): {len(r3)} perintah ({len(hotspots)} hotspot), gagal {len(f3)}")
+    for ln in f3[:5]:
+        print("  err3:", ln)
+
+    shutil.copy2(p3, OUT)
     print("selesai:", OUT, os.path.getsize(OUT), "bytes")
+
+    # Export preview PNGs
+    exp = subprocess.run(
+        [CLI, "export", OUT, "-o", PREVIEW_DIR, "--format", "png", "--scale", "1"],
+        capture_output=True,
+        text=True,
+    )
+    if exp.returncode != 0:
+        print("export warning:", exp.stdout, exp.stderr)
+    else:
+        print("preview PNG diperbarui di:", PREVIEW_DIR)
 
 
 if __name__ == "__main__":

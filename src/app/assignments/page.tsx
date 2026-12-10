@@ -69,12 +69,12 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6">
+    <main className="mx-auto w-full max-w-[1500px] px-5 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Penugasan</h1>
-          <p className="text-sm text-neutral-500">
-            {meta.total} penugasan · masuk sebagai {user.name} ({user.role})
+          <h1 className="text-[23px] font-bold tracking-tight text-foreground">Penugasan</h1>
+          <p className="mt-0.5 text-[13px] text-muted">
+            {meta.total} penugasan · masuk sebagai <span className="font-medium text-ink-2">{user.name}</span> ({user.role})
           </p>
         </div>
         {user.role !== "PIC" && (
@@ -87,126 +87,214 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
         )}
       </div>
 
-      <form method="get" className="mt-4 grid grid-cols-1 gap-2 rounded-lg border border-neutral-200 p-3 sm:grid-cols-5">
+      <form method="get" className="mt-4 grid grid-cols-1 gap-2 rounded-[10px] border border-line bg-surface p-3 sm:grid-cols-5">
         <input
           name="q"
           defaultValue={typeof sp.q === "string" ? sp.q : ""}
           placeholder="Cari kode, judul, catatan"
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm sm:col-span-2"
+          className="rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-foreground placeholder:text-faint focus:outline-2 focus:-outline-offset-1 focus:outline-brand sm:col-span-2"
         />
-        <select name="division_id" defaultValue={typeof sp.division_id === "string" ? sp.division_id : ""} className="rounded-md border border-neutral-300 px-3 py-2 text-sm">
+        <select
+          name="division_id"
+          defaultValue={typeof sp.division_id === "string" ? sp.division_id : ""}
+          className="rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-foreground focus:outline-2 focus:-outline-offset-1 focus:outline-brand"
+        >
           <option value="">Semua divisi</option>
           {divisions.map((d) => (
             <option key={d.id} value={d.id}>{d.name}</option>
           ))}
         </select>
-        <select name="status" defaultValue={typeof sp.status === "string" ? sp.status : ""} className="rounded-md border border-neutral-300 px-3 py-2 text-sm">
+        <select
+          name="status"
+          defaultValue={typeof sp.status === "string" ? sp.status : ""}
+          className="rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-foreground focus:outline-2 focus:-outline-offset-1 focus:outline-brand"
+        >
           <option value="">Semua status</option>
           {STATUSES.map((s) => (
             <option key={s.code} value={s.code}>{s.code} — {s.short}</option>
           ))}
         </select>
         <div className="flex gap-2">
-          <button type="submit" className="flex-1 rounded-md bg-neutral-900 px-3 py-2 text-sm text-white">Terapkan</button>
-          <Link href="/assignments" className="rounded-md border border-neutral-300 px-3 py-2 text-sm">Reset</Link>
+          <button
+            type="submit"
+            className="flex-1 rounded-lg bg-brand px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-deep"
+          >
+            Terapkan
+          </button>
+          <Link
+            href="/assignments"
+            className="rounded-lg border border-line bg-surface px-3.5 py-2 text-[13px] font-medium text-ink-2 transition-colors hover:bg-hover"
+          >
+            Reset
+          </Link>
         </div>
       </form>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <div className="overflow-hidden rounded-lg border border-neutral-200">
-          <table className="w-full text-sm">
-            <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
-              <tr>
-                <th className="px-3 py-2">Kode</th>
-                <th className="px-3 py-2">Judul</th>
-                <th className="px-3 py-2">Divisi</th>
-                <th className="px-3 py-2">PIC</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Tenggat</th>
-                <th className="px-3 py-2 text-right">Progres</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-100">
-              {rows.map((r) => (
-                <tr key={r.id} className={Number(sp.selected) === r.id ? "bg-neutral-50" : "hover:bg-neutral-50"}>
-                  <td className="px-3 py-2 font-mono text-xs">
-                    <Link href={link({ selected: String(r.id) })} className="hover:underline">{r.assignment_code}</Link>
-                  </td>
-                  <td className="px-3 py-2">
-                    <Link href={link({ selected: String(r.id) })} className="hover:underline">{r.title}</Link>
-                    <div className="text-xs text-neutral-500">{r.type.name} · {r.activity_count} aktivitas · {r.member_count} anggota</div>
-                  </td>
-                  <td className="px-3 py-2 text-neutral-600">{r.division.name}</td>
-                  <td className="px-3 py-2 text-neutral-600">{r.pic.name}</td>
-                  <td className="px-3 py-2"><StatusBadge status={r.status} /></td>
-                  <td className="px-3 py-2 text-neutral-600">
-                    {r.deadline.toISOString().slice(0, 10)}
-                    {r.is_overdue && <span className="ml-1 rounded bg-red-100 px-1 text-xs text-red-700">terlambat</span>}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{r.progress}%</td>
+      <div className="mt-3.5 grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_410px]">
+        <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-[13px]">
+              <thead className="bg-hover text-left text-[10px] font-bold uppercase tracking-wider text-muted">
+                <tr>
+                  <th className="px-3 py-2.5">Kode</th>
+                  <th className="px-3 py-2.5">Judul</th>
+                  <th className="px-3 py-2.5">Divisi</th>
+                  <th className="px-3 py-2.5">PIC</th>
+                  <th className="px-3 py-2.5">Status</th>
+                  <th className="px-3 py-2.5">Tenggat</th>
+                  <th className="px-3 py-2.5 text-right">Progres</th>
                 </tr>
-              ))}
-              {rows.length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-8 text-center text-neutral-500">Tidak ada penugasan yang cocok.</td></tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rows.map((r) => {
+                  const isSelected = Number(sp.selected) === r.id;
+                  return (
+                    <tr key={r.id} className={isSelected ? "bg-brand-tint" : "transition-colors hover:bg-hover"}>
+                      <td className="px-3 py-2.5 align-top font-mono text-[11px] font-medium text-ink-2">
+                        <Link href={link({ selected: String(r.id) })} className="text-brand hover:underline">
+                          {r.assignment_code}
+                        </Link>
+                      </td>
+                      <td className="px-3 py-2.5 align-top">
+                        <Link href={link({ selected: String(r.id) })} className="font-medium text-foreground hover:text-brand hover:underline">
+                          {r.title}
+                        </Link>
+                        <div className="mt-0.5 text-[11px] text-faint">
+                          {r.type.name} · {r.activity_count} aktivitas · {r.member_count} anggota
+                        </div>
+                      </td>
+                      <td className="px-3 py-2.5 align-top text-ink-2">{r.division.name}</td>
+                      <td className="px-3 py-2.5 align-top text-ink-2">{r.pic.name}</td>
+                      <td className="px-3 py-2.5 align-top"><StatusBadge status={r.status} /></td>
+                      <td className="px-3 py-2.5 align-top whitespace-nowrap text-ink-2">
+                        {r.deadline.toISOString().slice(0, 10)}
+                        {r.is_overdue && (
+                          <span className="ml-1.5 text-[10px] font-bold uppercase text-status-can">terlambat</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5 align-top text-right">
+                        <div className="ml-auto flex w-14 flex-col items-end gap-1">
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-hover">
+                            <div
+                              className={r.progress === 100 ? "h-full rounded-full bg-status-don" : "h-full rounded-full bg-brand"}
+                              style={{ width: `${r.progress}%` }}
+                            />
+                          </div>
+                          <span className="text-[11px] font-medium tabular-nums text-muted">{r.progress}%</span>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {rows.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-10 text-center text-xs text-muted">
+                      Tidak ada penugasan yang cocok dengan filter saat ini.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
 
-          <div className="flex items-center justify-between border-t border-neutral-200 px-3 py-2 text-sm">
-            <span className="text-neutral-500">Halaman {meta.page} dari {totalPages}</span>
+          <div className="flex items-center justify-between border-t border-line px-3 py-2.5 text-xs text-muted">
+            <span>Halaman {meta.page} dari {totalPages}</span>
             <div className="flex gap-2">
-              {meta.page > 1 && <Link href={link({ page: String(meta.page - 1) })} className="rounded border border-neutral-300 px-2 py-1">Sebelumnya</Link>}
-              {meta.page < totalPages && <Link href={link({ page: String(meta.page + 1) })} className="rounded border border-neutral-300 px-2 py-1">Berikutnya</Link>}
+              {meta.page > 1 && (
+                <Link href={link({ page: String(meta.page - 1) })} className="rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-ink-2 hover:bg-hover">
+                  Sebelumnya
+                </Link>
+              )}
+              {meta.page < totalPages && (
+                <Link href={link({ page: String(meta.page + 1) })} className="rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-ink-2 hover:bg-hover">
+                  Berikutnya
+                </Link>
+              )}
             </div>
           </div>
         </div>
 
-        <aside className="rounded-lg border border-neutral-200 p-4">
+        <aside className="self-start rounded-xl border border-line bg-surface p-4 shadow-xs">
           {!selected ? (
-            <p className="text-sm text-neutral-500">Pilih satu penugasan untuk melihat detailnya.</p>
+            <div className="py-10 text-center text-xs text-muted">
+              Pilih satu penugasan di daftar untuk melihat detail dan linimasa aktivitasnya.
+            </div>
           ) : (
             <div className="space-y-4">
               <div>
-                <div className="font-mono text-xs text-neutral-500">{selected.assignment_code}</div>
-                <h2 className="text-base font-semibold leading-snug">{selected.title}</h2>
-                <div className="mt-2 flex items-center gap-2">
+                <div className="font-mono text-[11px] font-medium text-muted">{selected.assignment_code}</div>
+                <h2 className="mt-0.5 text-base font-bold leading-snug text-foreground">{selected.title}</h2>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   <StatusBadge status={selected.status} />
                   {isOverdue(selected.deadline, selected.status) && (
-                    <span className="rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-700">terlambat</span>
+                    <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-status-can">
+                      Terlambat
+                    </span>
                   )}
                 </div>
               </div>
 
-              <dl className="grid grid-cols-2 gap-2 text-sm">
-                <dt className="text-neutral-500">Divisi</dt><dd>{selected.division.name}</dd>
-                <dt className="text-neutral-500">Jenis</dt><dd>{selected.type.name}</dd>
-                <dt className="text-neutral-500">PIC utama</dt><dd>{selected.pic.name}</dd>
-                <dt className="text-neutral-500">Tenggat</dt><dd>{selected.deadline.toISOString().slice(0, 10)}</dd>
-                <dt className="text-neutral-500">Anggota</dt>
-                <dd>{selected.members.length ? selected.members.map((m) => m.user.name).join(", ") : "—"}</dd>
+              <dl className="grid grid-cols-2 gap-x-3.5 gap-y-2.5 border-y border-line py-3 text-[13px]">
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">Divisi</dt>
+                  <dd className="mt-0.5 text-foreground">{selected.division.name}</dd>
+                </div>
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">Jenis</dt>
+                  <dd className="mt-0.5 text-foreground">{selected.type.name}</dd>
+                </div>
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">PIC utama</dt>
+                  <dd className="mt-0.5 text-foreground">{selected.pic.name}</dd>
+                </div>
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">Tenggat</dt>
+                  <dd className="mt-0.5 text-foreground">{selected.deadline.toISOString().slice(0, 10)}</dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">Anggota</dt>
+                  <dd className="mt-0.5 text-foreground">
+                    {selected.members.length ? selected.members.map((m) => m.user.name).join(", ") : "—"}
+                  </dd>
+                </div>
               </dl>
 
               {selected.notes && (
-                <p className="rounded bg-neutral-50 p-2 text-sm text-neutral-700">{selected.notes}</p>
+                <p className="rounded-lg bg-canvas p-3 text-[13px] text-ink-2">{selected.notes}</p>
               )}
 
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wide text-neutral-500">Aktivitas ({selected.activities.length})</h3>
-                <ol className="mt-2 space-y-1 text-sm">
-                  {selected.activities.map((a) => (
-                    <li key={a.id} className="flex items-start gap-2">
-                      <span className="mt-0.5 font-mono text-xs text-neutral-400">{a.sequence_number}.</span>
-                      <span className="flex-1">{a.detail}<span className="block text-xs text-neutral-500">{a.pic.name}</span></span>
-                      <StatusBadge status={a.status} />
-                    </li>
-                  ))}
-                  {selected.activities.length === 0 && <li className="text-neutral-500">Belum ada aktivitas.</li>}
+                <h3 className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                  Linimasa Aktivitas ({selected.activities.length})
+                </h3>
+                <ol className="mt-3 space-y-0">
+                  {selected.activities.map((a, idx) => {
+                    const isLast = idx === selected.activities.length - 1;
+                    return (
+                      <li key={a.id} className="relative flex items-start gap-2.5 pb-4 last:pb-0">
+                        {!isLast && (
+                          <span aria-hidden className="absolute left-[11px] top-6 bottom-0.5 w-0.5 bg-line" />
+                        )}
+                        <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line bg-surface text-[10px] font-bold text-ink-2">
+                          {a.sequence_number}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13px] font-medium leading-snug text-foreground">{a.detail}</p>
+                          <span className="mt-0.5 block text-[11px] text-faint">{a.pic.name}</span>
+                        </div>
+                        <StatusBadge status={a.status} />
+                      </li>
+                    );
+                  })}
+                  {selected.activities.length === 0 && (
+                    <li className="py-2 text-xs text-muted">Belum ada aktivitas pada penugasan ini.</li>
+                  )}
                 </ol>
               </div>
             </div>
           )}
         </aside>
       </div>
-    </div>
+    </main>
   );
 }

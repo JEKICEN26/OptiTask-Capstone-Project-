@@ -38,12 +38,16 @@ export default function MasterForm({ kind }: { kind: "division" | "type" }) {
         minLength={2}
         maxLength={100}
         required
-        className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+        className="flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-foreground placeholder:text-faint focus:outline-2 focus:-outline-offset-1 focus:outline-brand"
       />
-      <button type="submit" disabled={pending} className="rounded-md bg-neutral-900 px-3 py-2 text-sm text-white disabled:opacity-50">
+      <button
+        type="submit"
+        disabled={pending}
+        className="rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
+      >
         Tambah
       </button>
-      {error && <span className="w-full text-xs text-red-600">{error}</span>}
+      {error && <span className="w-full text-xs text-status-can">{error}</span>}
     </form>
   );
 }

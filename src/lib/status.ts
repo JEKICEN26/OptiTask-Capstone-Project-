@@ -9,19 +9,20 @@ export interface StatusMeta {
   order: number;
   /** BR-22: warna harus selalu disertai teks, bukan warna saja. */
   color: string;
+  tint: string;
   terminal: boolean;
 }
 
 export const STATUSES: StatusMeta[] = [
-  { code: "NST", label: "Not Started", short: "Belum mulai", order: 1, color: "#94A3B8", terminal: false },
-  { code: "INT", label: "Initiated", short: "Diinisiasi", order: 2, color: "#64748B", terminal: false },
-  { code: "PLN", label: "Planning", short: "Direncanakan", order: 3, color: "#6366F1", terminal: false },
-  { code: "WTG", label: "Waiting", short: "Menunggu", order: 4, color: "#F59E0B", terminal: false },
-  { code: "IPR", label: "In Progress", short: "Dikerjakan", order: 5, color: "#2563EB", terminal: false },
-  { code: "HLD", label: "On Hold", short: "Ditahan", order: 6, color: "#EA580C", terminal: false },
-  { code: "VRF", label: "Waiting Verification", short: "Menunggu verifikasi", order: 7, color: "#7C3AED", terminal: false },
-  { code: "DON", label: "Done", short: "Selesai", order: 8, color: "#16A34A", terminal: true },
-  { code: "CAN", label: "Cancelled", short: "Dibatalkan", order: 9, color: "#DC2626", terminal: true },
+  { code: "NST", label: "Not Started", short: "Belum mulai", order: 1, color: "#94A3B8", tint: "#F1F5F9", terminal: false },
+  { code: "INT", label: "Initiated", short: "Diinisiasi", order: 2, color: "#64748B", tint: "#F1F5F9", terminal: false },
+  { code: "PLN", label: "Planning", short: "Direncanakan", order: 3, color: "#0284C7", tint: "#E0F2FE", terminal: false },
+  { code: "WTG", label: "Waiting", short: "Menunggu", order: 4, color: "#D97706", tint: "#FEF3C7", terminal: false },
+  { code: "IPR", label: "In Progress", short: "Dikerjakan", order: 5, color: "#2563EB", tint: "#DBEAFE", terminal: false },
+  { code: "HLD", label: "On Hold", short: "Ditahan", order: 6, color: "#EA580C", tint: "#FFEDD5", terminal: false },
+  { code: "VRF", label: "Waiting Verification", short: "Menunggu verifikasi", order: 7, color: "#7C3AED", tint: "#EDE9FE", terminal: false },
+  { code: "DON", label: "Done", short: "Selesai", order: 8, color: "#16A34A", tint: "#DCFCE7", terminal: true },
+  { code: "CAN", label: "Cancelled", short: "Dibatalkan", order: 9, color: "#DC2626", tint: "#FEE2E2", terminal: true },
 ];
 
 export const STATUS_BY_CODE = new Map(STATUSES.map((s) => [s.code, s]));
