@@ -90,7 +90,7 @@ Jangan hapus baris; ubah keputusan dan tulis alasannya bila berubah.
 | Project roles | Role per project | **Adapt** | RBAC 3 peran global: Admin, Manager, PIC | Satu organisasi, tanpa multi-project | 3 |
 | Permission scheme | Matriks izin granular | **Adapt** | Matriks izin per aksi (tabel 3.1) | Cukup 3 peran × 7 aksi | 3 |
 | Riwayat perubahan | History lengkap per field | **Adapt** | `status_history` (from, to, by, at) + `created_by`/`updated_by` | Audit trail penuh terlalu besar; riwayat status adalah yang dipertanyakan | 2 |
-| Login & sesi | SSO, 2FA, sesi | **Adapt** | Email + password (hash Argon2/bcrypt) + sesi JWT | SSO perusahaan tidak relevan untuk aplikasi mandiri | 3 |
+| Login & sesi | SSO, 2FA, sesi | **Adapt** | Email + password (hash `bcryptjs`) + sesi JWT HS256 (`jose`) dalam cookie `httpOnly` | SSO perusahaan tidak relevan untuk aplikasi mandiri | 3 |
 | SSO / SAML | — | **Drop** | — | Tidak ada identity provider untuk aplikasi akademik | — |
 
 ### 2.7 Analitik (eazyBI)

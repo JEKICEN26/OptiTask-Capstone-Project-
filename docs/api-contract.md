@@ -11,7 +11,7 @@ Rujukan: [`frs.md`](frs.md) · [`business-rules.md`](business-rules.md) · [`erd
 |---|---|
 | Basis URL | `/api` |
 | Format | JSON, `Content-Type: application/json` |
-| Autentikasi | Cookie `session` (httpOnly, SameSite=Lax, Secure di produksi) |
+| Autentikasi | Cookie `session` (`httpOnly`, `SameSite=Lax`, `Secure` di produksi) berisi JWT HS256 (`jose`) |
 | Tanggal | ISO 8601 UTC di payload; `deadline` dikirim `YYYY-MM-DD` |
 | Paginasi | `?page=1&pageSize=25` — default 25, maksimum 100 (NFR-05) |
 | Pengurutan | `?sort=deadline:asc` — hanya kolom yang diizinkan (daftar putih) |
@@ -55,6 +55,15 @@ Rujukan: [`frs.md`](frs.md) · [`business-rules.md`](business-rules.md) · [`erd
 | 422 | `VERIFICATION_REQUIRED` | Menyetel `DON` tanpa melewati `VRF` (BR-51) |
 | 429 | `RATE_LIMITED` | Percobaan login berlebih (NFR-13) |
 | 500 | `INTERNAL` | Kesalahan tak terduga (tanpa stack trace) |
+
+### 1.3 Keputusan Implementasi Autentikasi
+
+Autentikasi memakai **`bcryptjs`** (verifikasi kata sandi) dan **`jose`** (JWT HS256 standar RFC 7519 di dalam cookie `session` `httpOnly`), bukan *framework* seperti Auth.js atau implementasi HMAC manual:
+
+1. **Sesuai kontrak endpoint eksplisit:** Aplikasi mendefinisikan `POST /api/auth/login`, `POST /api/auth/logout`, dan `GET /api/auth/me` dengan envelope `{ data } / { error }`, sedangkan Auth.js memaksakan pola `/api/auth/[...nextauth]` beserta alur callback/adapter yang tidak dibutuhkan.
+2. **Tanpa OAuth/SSO di v1:** Sesuai `docs/feature-matrix.md` (§2.6), SSO/SAML di-drop untuk v1; hanya login email + kata sandi yang digunakan.
+3. **Standar & portabel:** `jose` mengikuti spesifikasi JWT standar (`alg: HS256`, klaim `sub`, `iat`, `exp`) dan berjalan di Node.js maupun Edge runtime Next.js tanpa ketergantungan tabel sesi di database.
+4. **Tetap tervalidasi aktif:** Setiap pembacaan sesi di `src/lib/session.ts` tetap memeriksa `is_active = true` di tabel `users`, sehingga pengguna yang dinonaktifkan Admin langsung kehilangan akses.
 
 ## 2. Daftar Endpoint
 

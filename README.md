@@ -71,7 +71,7 @@ Alasannya: format kode bisa berubah, primary key tidak boleh ikut berubah.
 | ORM | Prisma |
 | Database | MySQL |
 | Validasi | Zod |
-| Autentikasi | Auth.js / JWT + RBAC (Admin, Manager, PIC) |
+| Autentikasi | JWT HS256 (`jose`) dalam cookie `httpOnly` + `bcryptjs` + RBAC (Admin, Manager, PIC) |
 | Version control | Git + GitHub |
 
 ## Struktur Repo (rencana)
