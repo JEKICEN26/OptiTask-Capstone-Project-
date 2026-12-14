@@ -8,6 +8,7 @@ import { STATUSES } from "@/lib/status";
 import { StatusBadge } from "@/components/status-badge";
 import NewAssignmentDialog from "@/components/new-assignment-dialog";
 import AssignmentDetailActions from "@/components/assignment-detail-actions";
+import AssignmentEditDialog from "@/components/assignment-edit-dialog";
 import ActivityTimeline from "@/components/activity-timeline";
 import { Icon } from "@/components/icons";
 import { canWriteAssignment, readScope } from "@/lib/scope";
@@ -119,50 +120,100 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
         )}
       </div>
 
-      <form method="get" className="mt-4 grid grid-cols-1 gap-2 rounded-[10px] border border-line bg-surface p-3 sm:grid-cols-5">
-        <div className="relative sm:col-span-2">
-          <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+      <form method="get" className="mt-4 space-y-2 rounded-[10px] border border-line bg-surface p-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+          <div className="relative sm:col-span-2">
+            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+            <input
+              name="q"
+              defaultValue={typeof sp.q === "string" ? sp.q : ""}
+              placeholder="Cari kode, judul, catatan"
+              className="w-full rounded-lg border border-line bg-surface py-2 pr-3 pl-9 text-[13px] text-foreground placeholder:text-faint focus:outline-2 focus:-outline-offset-1 focus:outline-brand"
+            />
+          </div>
+          <select
+            name="division_id"
+            defaultValue={typeof sp.division_id === "string" ? sp.division_id : ""}
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-foreground focus:outline-2 focus:-outline-offset-1 focus:outline-brand"
+          >
+            <option value="">Semua divisi</option>
+            {divisions.map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
+          </select>
+          <select
+            name="status"
+            defaultValue={typeof sp.status === "string" ? sp.status : ""}
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-foreground focus:outline-2 focus:-outline-offset-1 focus:outline-brand"
+          >
+            <option value="">Semua status</option>
+            {STATUSES.map((s) => (
+              <option key={s.code} value={s.code}>{s.code} — {s.short}</option>
+            ))}
+          </select>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              className="flex-1 rounded-lg bg-brand px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-deep"
+            >
+              Terapkan
+            </button>
+            <Link
+              href="/assignments"
+              className="rounded-lg border border-line bg-surface px-3.5 py-2 text-[13px] font-medium text-ink-2 transition-colors hover:bg-hover"
+            >
+              Reset
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+          <select
+            name="pic_id"
+            defaultValue={typeof sp.pic_id === "string" ? sp.pic_id : ""}
+            className="rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs text-foreground"
+          >
+            <option value="">Semua PIC</option>
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>{u.name}</option>
+            ))}
+          </select>
+          <select
+            name="type_id"
+            defaultValue={typeof sp.type_id === "string" ? sp.type_id : ""}
+            className="rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs text-foreground"
+          >
+            <option value="">Semua jenis</option>
+            {types.map((t) => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </select>
           <input
-            name="q"
-            defaultValue={typeof sp.q === "string" ? sp.q : ""}
-            placeholder="Cari kode, judul, catatan"
-            className="w-full rounded-lg border border-line bg-surface py-2 pr-3 pl-9 text-[13px] text-foreground placeholder:text-faint focus:outline-2 focus:-outline-offset-1 focus:outline-brand"
+            type="date"
+            name="deadline_from"
+            aria-label="Tenggat dari"
+            defaultValue={typeof sp.deadline_from === "string" ? sp.deadline_from : ""}
+            className="rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs text-foreground"
+          />
+          <input
+            type="date"
+            name="deadline_to"
+            aria-label="Tenggat sampai"
+            defaultValue={typeof sp.deadline_to === "string" ? sp.deadline_to : ""}
+            className="rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs text-foreground"
           />
         </div>
-        <select
-          name="division_id"
-          defaultValue={typeof sp.division_id === "string" ? sp.division_id : ""}
-          className="rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-foreground focus:outline-2 focus:-outline-offset-1 focus:outline-brand"
-        >
-          <option value="">Semua divisi</option>
-          {divisions.map((d) => (
-            <option key={d.id} value={d.id}>{d.name}</option>
-          ))}
-        </select>
-        <select
-          name="status"
-          defaultValue={typeof sp.status === "string" ? sp.status : ""}
-          className="rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-foreground focus:outline-2 focus:-outline-offset-1 focus:outline-brand"
-        >
-          <option value="">Semua status</option>
-          {STATUSES.map((s) => (
-            <option key={s.code} value={s.code}>{s.code} — {s.short}</option>
-          ))}
-        </select>
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            className="flex-1 rounded-lg bg-brand px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-deep"
-          >
-            Terapkan
-          </button>
-          <Link
-            href="/assignments"
-            className="rounded-lg border border-line bg-surface px-3.5 py-2 text-[13px] font-medium text-ink-2 transition-colors hover:bg-hover"
-          >
-            Reset
-          </Link>
-        </div>
+
+        {sp.overdue === "true" && (
+          <div className="flex items-center gap-2 pt-1 text-xs">
+            <span className="rounded-full bg-red-50 px-2.5 py-0.5 font-semibold text-status-can">
+              Filter aktif: Terlambat
+            </span>
+            <Link href={link({ overdue: undefined })} className="text-muted hover:text-foreground hover:underline">
+              Hapus filter terlambat
+            </Link>
+          </div>
+        )}
       </form>
 
       <div className="mt-3.5 grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_410px]">
@@ -334,6 +385,25 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
                 canEdit={canWriteAssignment(user, selected.division_id)}
                 userRole={user.role}
               />
+
+              {canWriteAssignment(user, selected.division_id) && (
+                <AssignmentEditDialog
+                  assignment={{
+                    id: selected.id,
+                    title: selected.title,
+                    division_id: selected.division_id,
+                    type_id: selected.type_id,
+                    pic_id: selected.pic_id,
+                    deadline: selected.deadline.toISOString().slice(0, 10),
+                    notes: selected.notes,
+                    document_url: selected.document_url,
+                    members: selected.members.map((m) => ({ user_id: m.user_id, user: { id: m.user_id, name: m.user.name } })),
+                  }}
+                  divisions={divisions}
+                  types={types}
+                  users={users}
+                />
+              )}
             </div>
           )}
         </aside>

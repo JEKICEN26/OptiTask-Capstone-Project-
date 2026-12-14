@@ -4,7 +4,7 @@ Sistem manajemen penugasan dan pelacakan aktivitas berbasis web untuk fungsi IT 
 pencatatan *assignment* berjenjang, sub-aktivitas berurutan otomatis, dan visualisasi
 timeline progres dalam satu platform terpusat.
 
-> **Status:** pra-pengembangan (Gate 0). Belum ada kode aplikasi. Lihat `docs/glossary.md`
+> **Status:** Sprint 0–3 selesai (Auth JWT `jose`, Master Data, Assignment & Activity Workflow, Dashboard KPI). Lihat `docs/glossary.md`
 > untuk istilah dan `docs/haki/checklist-haki.md` untuk persiapan pendaftaran hak cipta.
 
 ## Konteks Akademik

@@ -52,17 +52,17 @@ python tools/design/generate_design.py
 
 ## Palet
 
-Warna merek **teal** dipakai untuk aksi, tautan, dan navigasi aktif. Warna
-status sengaja **tidak memakai teal** supaya tombol tidak tertukar dengan
-penanda status.
+Warna merek **Indigo** dipakai untuk aksi, tautan, dan navigasi aktif dengan
+layout **Modern SaaS Sidebar**. Warna status `PLN` digeser ke Sky (`#0284C7`)
+supaya tidak bertabrakan dengan warna merek Indigo.
 
 | Peran | Nilai |
 |---|---|
-| Merek | `#0F766E` (hover `#115E59`, tint `#ECFDF5`, soft `#99F6E4`) |
+| Merek | `#4F46E5` (hover `#4338CA`, tint `#EEF2FF`, soft `#C7D2FE`) |
 | Tinta | `#0F172A` · sekunder `#334155` · redup `#64748B` · samar `#94A3B8` |
-| Permukaan | kartu `#FFFFFF` · kanvas `#F6F8FA` · garis `#E4E9F0` · hover `#F1F5F9` |
+| Permukaan | kartu `#FFFFFF` · kanvas `#F8FAFC` · garis `#E2E8F0` · hover `#F1F5F9` |
 
-Status: `NST #94A3B8` · `INT #64748B` · `PLN #6366F1` · `WTG #F59E0B` ·
+Status: `NST #94A3B8` · `INT #64748B` · `PLN #0284C7` · `WTG #D97706` ·
 `IPR #2563EB` · `HLD #EA580C` · `VRF #7C3AED` · `DON #16A34A` · `CAN #DC2626`.
 
 Token ini juga sudah tertanam di `src/app/globals.css` sebagai CSS variable dan
@@ -71,41 +71,36 @@ berubah, ubah ketiganya (FigCraft, `globals.css`, `status.ts`) dalam satu commit
 
 ## Prototipe di FigCraft
 
-Alur klik terpasang **di dalam berkas desain**, bukan hanya di HTML: 22 hotspot
-transparan dengan interaksi `onClick → Navigate` dan tiga titik mulai alur.
+Alur klik terpasang **di dalam berkas desain**: **17 frame** (11 layar + 6
+overlay interaktif search bar & dropdown) dengan **102 hotspot** dan tiga titik
+mulai alur (`Alur Utama (Login)`, `Alur Penugasan`, `Alur Mobile`).
 
 | Frame asal | Area klik | Menuju |
 |---|---|---|
-| 01 Login | tombol `Masuk` | 02 Daftar |
-| 02 Daftar | `Penugasan baru` | 04 Modal Form |
-| 02 Daftar | baris tabel pertama | 03 Detail |
-| 02 Daftar | nav `Data Referensi` / `Dashboard` | 05 / 06 |
-| 03 Detail | `Sahkan penyelesaian (VRF → DON)` | 07 Ubah Status |
-| 03 Detail | nav `Penugasan` / `Data Referensi` / `Dashboard` | 02 / 05 / 06 |
-| 04 Modal Form | `Simpan` / `Batal` | 02 Daftar |
-| 05 Data Referensi | nav `Penugasan` / `Dashboard` | 02 / 06 |
-| 06 Dashboard | nav `Penugasan` / `Data Referensi` | 02 / 05 |
-| 07 Ubah Status | `Simpan` / `Batal` | 03 Detail |
-| 09 Mobile Daftar | kartu pertama / `+ Baru` | 10 Mobile Detail / 04 |
-| 10 Mobile Detail | `← Penugasan` / `Sahkan penyelesaian` | 09 / 07 |
+| 01 Login | tombol `Masuk ke Workspace` | 02 Daftar |
+| 02 Daftar | `Penugasan baru` / baris pertama | 04 Modal Form / 03 Detail |
+| 02 Daftar | filter search / `Semua divisi` / `Semua status` | Overlay Search / Dropdown |
+| 02–06 (Topbar) | `Cari cepat ... ⌘K` | Overlay Quick Search |
+| 03 Detail | `Sahkan / Ubah Status` / `Edit Metadata` | 07 Ubah Status / 04 Modal Form |
+| 04 Modal Form | `Divisi` / `Jenis` / `PIC` | Overlay Dropdown Divisi / Jenis / PIC |
+| 06 Dashboard | 5 Kartu KPI | 02 Daftar / 03 Detail (drill-down) |
+| 07 Ubah Status | `Sahkan` / `Batal` | 03 Detail |
+| 09 Mobile Daftar | kartu pertama / `+ Baru` / search | 10 Mobile Detail / 04 / Overlay |
+| 10 Mobile Detail | `← Penugasan` / `Ubah Status / Sahkan` | 09 / 07 |
 
-Frame **08 Empty / Loading / Error** sengaja tanpa tautan: ia rujukan keadaan,
-bukan layar yang dicapai lewat klik.
+Frame **08 Empty / Loading / Error** memiliki tombol `Kembali ke Daftar` dan
+berisi 5 rujukan keadaan (Empty, Skeleton, Error, Toast/Banner, Validasi Zod).
 
 Cara menjalankan:
 
 1. Buka `optitask-gate3.figcraft` di FigCraft.
 2. `Alt+9` membuka panel Prototype, `Shift+Space` pratinjau mengambang,
    `Alt+Cmd+Enter` presentasi layar penuh.
-3. Pilih titik mulai: **Alur utama** (Login), **Alur penugasan** (Daftar),
-   **Alur mobile** (Mobile Daftar).
+3. Pilih titik mulai: **Alur Utama (Login)**, **Alur Penugasan**, atau
+   **Alur Mobile**.
 
-> Hotspot dinamai `hotspot · …` dengan opasitas 0. Jangan dihapus saat merapikan
-> kanvas — tautan prototipe ikut hilang.
-
-`tools/design/generate_design.py` hanya membangun frame dan isinya. Menjalankan
-ulang skrip itu menimpa berkas dan **menghapus seluruh tautan prototipe**;
-pasang ulang lewat panel Prototype mengikuti tabel di atas.
+> `tools/design/generate_design.py` membangun ulang seluruh 17 frame, ikon SVG,
+> dan 102 hotspot prototype secara otomatis melalui `figcraft-cli.exe`.
 
 ## Prototipe HTML
 
@@ -126,12 +121,7 @@ Alur yang bisa dicoba:
 Catatan: data di prototipe **tidak** tersimpan dan **tidak** terhubung ke basis
 data. Ini tiruan perilaku, bukan aplikasi.
 
-## Yang belum diputuskan
+## Referensi Analitik
 
-Lima butir Gate 3 masih terbuka dan sengaja tidak dikarang di sini:
-
-- rumus eksplisit tiap KPI (butuh kesepakatan definisi "terlambat");
-- dimensi analitik yang boleh difilter (divisi, PIC, jenis, status, periode);
-- daftar final grafik beserta query-nya;
-- ambang jumlah baris sebelum paginasi server-side;
-- keputusan cetak / ekspor (belum masuk v1).
+Butir analitik Gate 3 telah dikunci di [`docs/kpi.md`](../kpi.md) (5 kartu KPI +
+rumus eksplisit, 5 dimensi aktif + recurrence → v2, daftar chart, dan laporan periodik).

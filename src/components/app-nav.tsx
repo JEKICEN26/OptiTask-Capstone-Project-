@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon, type IconName } from "./icons";
+import { QuickSearch } from "./quick-search";
 
 const NAV_ITEMS: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Dashboard", icon: "dash" },
@@ -108,7 +109,11 @@ export function AppNav() {
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-4">
+        <div className="px-3 pt-3">
+          <QuickSearch />
+        </div>
+
+        <nav className="flex-1 space-y-1 px-3 py-3">
           <div className="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-faint">
             Menu Utama
           </div>

@@ -18,14 +18,19 @@ export default async function MasterPage() {
   const [divisions, types, users] = await Promise.all([
     prisma.division.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { users: true, assignments: true } } } }),
     prisma.assignmentType.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { assignments: true } } } }),
-    prisma.user.findMany({ orderBy: { name: "asc" }, include: { division: { select: { name: true } } } }),
+    user.role === "PIC"
+      ? Promise.resolve([])
+      : prisma.user.findMany({ orderBy: { name: "asc" }, include: { division: { select: { name: true } } } }),
   ]);
+
+  const isAdmin = user.role === "ADMIN";
 
   return (
     <main className="mx-auto w-full max-w-[1500px] px-5 py-6">
       <h1 className="text-[23px] font-bold tracking-tight text-foreground">Data Referensi</h1>
       <p className="mt-0.5 text-[13px] text-muted">
-        Divisi, jenis penugasan, dan pengguna. Hanya Admin yang dapat menambah data.
+        Divisi, jenis penugasan{user.role !== "PIC" ? ", dan pengguna" : ""}.{" "}
+        {isAdmin ? "Anda masuk sebagai Admin (akses penuh)." : "Mode baca saja untuk peran Anda."}
       </p>
 
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -43,9 +48,11 @@ export default async function MasterPage() {
               </li>
             ))}
           </ul>
-          <div className="border-t border-line bg-canvas/50 p-3">
-            <MasterForm kind="division" />
-          </div>
+          {isAdmin && (
+            <div className="border-t border-line bg-canvas/50 p-3">
+              <MasterForm kind="division" />
+            </div>
+          )}
         </section>
 
         <section className="overflow-hidden rounded-[10px] border border-line bg-surface">
@@ -60,16 +67,20 @@ export default async function MasterPage() {
               </li>
             ))}
           </ul>
-          <div className="border-t border-line bg-canvas/50 p-3">
-            <MasterForm kind="type" />
-          </div>
+          {isAdmin && (
+            <div className="border-t border-line bg-canvas/50 p-3">
+              <MasterForm kind="type" />
+            </div>
+          )}
         </section>
 
-        <UserManagement
-          users={users}
-          divisions={divisions.filter((d) => d.is_active).map((d) => ({ id: d.id, name: d.name }))}
-          isAdmin={user.role === "ADMIN"}
-        />
+        {user.role !== "PIC" && (
+          <UserManagement
+            users={users}
+            divisions={divisions.filter((d) => d.is_active).map((d) => ({ id: d.id, name: d.name }))}
+            isAdmin={isAdmin}
+          />
+        )}
       </div>
     </main>
   );

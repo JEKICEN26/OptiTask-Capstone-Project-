@@ -142,7 +142,7 @@ Autentikasi memakai **`bcryptjs`** (verifikasi kata sandi) dan **`jose`** (JWT H
 ### 3.2 `GET /api/assignments` — daftar
 
 **Query:** `page`, `pageSize`, `q`, `division_id`, `pic_id`, `status` (boleh berulang),
-`type_id`, `deadline_from`, `deadline_to`, `include_inactive` (khusus Admin), `sort`.
+`type_id`, `deadline_from`, `deadline_to`, `overdue` (boolean), `include_inactive` (khusus Admin), `sort`.
 
 **Aturan**
 
@@ -264,4 +264,4 @@ tipe TypeScript (`z.infer`), sehingga validasi klien dan server tidak pernah ber
 | Kode kesalahan | Selesai |
 | Matriks otorisasi | Selesai |
 | Aturan validasi | Selesai (spesifikasi; `validators.ts` ditulis di Sprint 1) |
-| Implementasi | **Belum** |
+| Implementasi | **Selesai** (Sprint 1–3: 32 endpoint aktif) |
