@@ -3,10 +3,12 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { listAssignments, parseListParams } from "@/lib/assignment-list";
-import { readScope } from "@/lib/scope";
 import { STATUSES } from "@/lib/status";
 import { StatusBadge } from "@/components/status-badge";
 import NewAssignmentDialog from "@/components/new-assignment-dialog";
+import AssignmentDetailActions from "@/components/assignment-detail-actions";
+import ActivityTimeline from "@/components/activity-timeline";
+import { canWriteAssignment, readScope } from "@/lib/scope";
 import { isOverdue } from "@/lib/status";
 
 export const metadata = { title: "Penugasan — OptiTask" };
@@ -55,6 +57,34 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
   ]);
 
   const totalPages = Math.max(1, Math.ceil(meta.total / meta.pageSize));
+  const selectedActivities = selected?.activities ?? [];
+  const rawHistory = selected
+    ? await prisma.statusHistory.findMany({
+        where: {
+          OR: [
+            { entity_type: "ASSIGNMENT", entity_id: selected.id },
+            ...(selectedActivities.length
+              ? [{ entity_type: "ACTIVITY" as const, entity_id: { in: selectedActivities.map((a) => a.id) } }]
+              : []),
+          ],
+        },
+        include: { actor: { select: { name: true } } },
+        orderBy: { created_at: "desc" },
+        take: 40,
+      })
+    : [];
+  const actCodeById = new Map(selectedActivities.map((a) => [a.id, a.activity_code]));
+  const selectedHistory = rawHistory.map((h) => ({
+    id: h.id,
+    entity_type: h.entity_type,
+    entity_code: h.entity_type === "ACTIVITY" ? (actCodeById.get(h.entity_id) ?? null) : null,
+    from_status: h.from_status,
+    to_status: h.to_status,
+    actor_type: h.actor_type,
+    note: h.note,
+    created_at: h.created_at.toISOString(),
+    actor: h.actor,
+  }));
   const link = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries(sp)) {
@@ -257,40 +287,45 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
                     {selected.members.length ? selected.members.map((m) => m.user.name).join(", ") : "—"}
                   </dd>
                 </div>
+                {selected.document_url && (
+                  <div className="col-span-2">
+                    <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">Dokumen</dt>
+                    <dd className="mt-0.5 truncate">
+                      <a
+                        href={selected.document_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-brand hover:underline"
+                      >
+                        {selected.document_url}
+                      </a>
+                    </dd>
+                  </div>
+                )}
               </dl>
 
               {selected.notes && (
                 <p className="rounded-lg bg-canvas p-3 text-[13px] text-ink-2">{selected.notes}</p>
               )}
 
-              <div>
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-muted">
-                  Linimasa Aktivitas ({selected.activities.length})
-                </h3>
-                <ol className="mt-3 space-y-0">
-                  {selected.activities.map((a, idx) => {
-                    const isLast = idx === selected.activities.length - 1;
-                    return (
-                      <li key={a.id} className="relative flex items-start gap-2.5 pb-4 last:pb-0">
-                        {!isLast && (
-                          <span aria-hidden className="absolute left-[11px] top-6 bottom-0.5 w-0.5 bg-line" />
-                        )}
-                        <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line bg-surface text-[10px] font-bold text-ink-2">
-                          {a.sequence_number}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[13px] font-medium leading-snug text-foreground">{a.detail}</p>
-                          <span className="mt-0.5 block text-[11px] text-faint">{a.pic.name}</span>
-                        </div>
-                        <StatusBadge status={a.status} />
-                      </li>
-                    );
-                  })}
-                  {selected.activities.length === 0 && (
-                    <li className="py-2 text-xs text-muted">Belum ada aktivitas pada penugasan ini.</li>
-                  )}
-                </ol>
-              </div>
+              <ActivityTimeline
+                assignmentId={selected.id}
+                activities={selected.activities}
+                history={selectedHistory}
+                users={users}
+                canEditAssignment={canWriteAssignment(user, selected.division_id)}
+                currentUserId={user.id}
+                userRole={user.role}
+              />
+
+              <AssignmentDetailActions
+                assignmentId={selected.id}
+                status={selected.status}
+                isActive={selected.is_active}
+                documentUrl={selected.document_url}
+                canEdit={canWriteAssignment(user, selected.division_id)}
+                userRole={user.role}
+              />
             </div>
           )}
         </aside>

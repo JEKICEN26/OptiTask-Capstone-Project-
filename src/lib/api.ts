@@ -34,6 +34,12 @@ export const errors = {
   duplicateMember: () => fail(409, "DUPLICATE_MEMBER", "Pengguna ini sudah menjadi anggota"),
   illegalTransition: (from: string, to: string) =>
     fail(422, "ILLEGAL_TRANSITION", "Transisi " + from + " ke " + to + " tidak diizinkan"),
+  predecessorIncomplete: (msg = "Langkah sebelumnya belum selesai") =>
+    fail(422, "PREDECESSOR_INCOMPLETE", msg),
+  verificationRequired: () =>
+    fail(422, "VERIFICATION_REQUIRED", "Pengesahan hanya berlaku untuk penugasan berstatus VRF (BR-51)"),
+  sequenceConflict: () =>
+    fail(409, "SEQUENCE_CONFLICT", "Nomor urut langkah bentrok, silakan coba lagi"),
   picInactive: () => fail(422, "PIC_INACTIVE", "PIC atau anggota tidak aktif"),
   assignmentInactive: () => fail(422, "ASSIGNMENT_INACTIVE", "Penugasan sudah nonaktif"),
   internal: (e: unknown) => {
