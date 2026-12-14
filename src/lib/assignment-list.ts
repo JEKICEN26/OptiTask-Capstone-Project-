@@ -7,19 +7,24 @@ import { isOverdue } from "./status";
 
 export function parseListParams(url: URL) {
   const sp = url.searchParams;
-  const status = sp.getAll("status");
+  const nonEmpty = (key: string) => {
+    const v = sp.get(key);
+    return v && v.trim() !== "" ? v : undefined;
+  };
+  const status = sp.getAll("status").filter((v) => v.trim() !== "");
   return listQuerySchema.safeParse({
-    page: sp.get("page") ?? undefined,
-    pageSize: sp.get("pageSize") ?? undefined,
-    q: sp.get("q") ?? undefined,
-    division_id: sp.get("division_id") ?? undefined,
-    pic_id: sp.get("pic_id") ?? undefined,
-    type_id: sp.get("type_id") ?? undefined,
+    page: nonEmpty("page"),
+    pageSize: nonEmpty("pageSize"),
+    q: nonEmpty("q"),
+    division_id: nonEmpty("division_id"),
+    pic_id: nonEmpty("pic_id"),
+    type_id: nonEmpty("type_id"),
     status: status.length ? status : undefined,
-    deadline_from: sp.get("deadline_from") ?? undefined,
-    deadline_to: sp.get("deadline_to") ?? undefined,
-    include_inactive: sp.get("include_inactive") ?? undefined,
-    sort: sp.get("sort") ?? undefined,
+    deadline_from: nonEmpty("deadline_from"),
+    deadline_to: nonEmpty("deadline_to"),
+    overdue: nonEmpty("overdue"),
+    include_inactive: nonEmpty("include_inactive"),
+    sort: nonEmpty("sort"),
   });
 }
 
@@ -41,6 +46,18 @@ function buildWhere(user: CurrentUser, q: ListQuery): Prisma.AssignmentWhereInpu
   if (q.status?.length) and.push({ status: { in: q.status as StatusCode[] } });
   if (q.deadline_from) and.push({ deadline: { gte: new Date(q.deadline_from) } });
   if (q.deadline_to) and.push({ deadline: { lte: new Date(q.deadline_to) } });
+  if (q.overdue) {
+    const todayJkt = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+    and.push({
+      deadline: { lt: new Date(todayJkt) },
+      status: { notIn: ["DON", "CAN"] },
+    });
+  }
   return { AND: and };
 }
 

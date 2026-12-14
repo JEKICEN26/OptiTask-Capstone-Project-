@@ -145,6 +145,7 @@ export const listQuerySchema = z.object({
     .transform((v) => (v === undefined ? undefined : Array.isArray(v) ? v : [v])),
   deadline_from: isoDate.optional(),
   deadline_to: isoDate.optional(),
+  overdue: z.coerce.boolean().optional(),
   include_inactive: z.coerce.boolean().default(false),
   sort: z
     .string()

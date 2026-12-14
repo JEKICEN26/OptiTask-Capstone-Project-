@@ -1,7 +1,9 @@
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import MasterForm from "@/components/master-form";
+import UserManagement from "@/components/user-management";
 
 export const metadata = { title: "Data Referensi — OptiTask" };
 
@@ -11,7 +13,7 @@ export const instant = false;
 export default async function MasterPage() {
   await connection();
   const user = await getCurrentUser();
-  if (!user) return <p className="p-8">Tidak ada pengguna aktif.</p>;
+  if (!user) redirect("/login");
 
   const [divisions, types, users] = await Promise.all([
     prisma.division.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { users: true, assignments: true } } } }),
@@ -63,43 +65,11 @@ export default async function MasterPage() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-[10px] border border-line bg-surface lg:col-span-2">
-          <h2 className="border-b border-line bg-hover px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted">
-            Pengguna ({users.length})
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-[13px]">
-              <thead className="bg-hover text-left text-[10px] font-bold uppercase tracking-wider text-muted">
-                <tr>
-                  <th className="px-4 py-2.5">Nama</th>
-                  <th className="px-4 py-2.5">E-mail</th>
-                  <th className="px-4 py-2.5">Peran</th>
-                  <th className="px-4 py-2.5">Divisi</th>
-                  <th className="px-4 py-2.5">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-hover">
-                    <td className="px-4 py-2.5 font-medium text-foreground">{u.name}</td>
-                    <td className="px-4 py-2.5 font-mono text-xs text-ink-2">{u.email}</td>
-                    <td className="px-4 py-2.5">
-                      <span className="rounded-full border border-line bg-canvas px-2 py-0.5 text-[11px] font-semibold text-ink-2">
-                        {u.role}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5 text-ink-2">{u.division.name}</td>
-                    <td className="px-4 py-2.5">
-                      <span className={u.is_active ? "text-xs font-semibold text-status-don" : "text-xs text-faint"}>
-                        {u.is_active ? "Aktif" : "Nonaktif"}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <UserManagement
+          users={users}
+          divisions={divisions.filter((d) => d.is_active).map((d) => ({ id: d.id, name: d.name }))}
+          isAdmin={user.role === "ADMIN"}
+        />
       </div>
     </main>
   );

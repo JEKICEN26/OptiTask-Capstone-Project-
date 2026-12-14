@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
@@ -8,6 +9,7 @@ import { StatusBadge } from "@/components/status-badge";
 import NewAssignmentDialog from "@/components/new-assignment-dialog";
 import AssignmentDetailActions from "@/components/assignment-detail-actions";
 import ActivityTimeline from "@/components/activity-timeline";
+import { Icon } from "@/components/icons";
 import { canWriteAssignment, readScope } from "@/lib/scope";
 import { isOverdue } from "@/lib/status";
 
@@ -31,7 +33,7 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
   await connection();
   const sp = await searchParams;
   const user = await getCurrentUser();
-  if (!user) return <p className="p-8">Tidak ada pengguna aktif. Jalankan seed terlebih dahulu.</p>;
+  if (!user) redirect("/login");
 
   const parsed = parseListParams(toUrl(sp));
   if (!parsed.success) return <p className="p-8">Parameter filter tidak sah.</p>;
@@ -118,12 +120,15 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
       </div>
 
       <form method="get" className="mt-4 grid grid-cols-1 gap-2 rounded-[10px] border border-line bg-surface p-3 sm:grid-cols-5">
-        <input
-          name="q"
-          defaultValue={typeof sp.q === "string" ? sp.q : ""}
-          placeholder="Cari kode, judul, catatan"
-          className="rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-foreground placeholder:text-faint focus:outline-2 focus:-outline-offset-1 focus:outline-brand sm:col-span-2"
-        />
+        <div className="relative sm:col-span-2">
+          <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+          <input
+            name="q"
+            defaultValue={typeof sp.q === "string" ? sp.q : ""}
+            placeholder="Cari kode, judul, catatan"
+            className="w-full rounded-lg border border-line bg-surface py-2 pr-3 pl-9 text-[13px] text-foreground placeholder:text-faint focus:outline-2 focus:-outline-offset-1 focus:outline-brand"
+          />
+        </div>
         <select
           name="division_id"
           defaultValue={typeof sp.division_id === "string" ? sp.division_id : ""}
@@ -247,6 +252,9 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
         <aside className="self-start rounded-xl border border-line bg-surface p-4 shadow-xs">
           {!selected ? (
             <div className="py-10 text-center text-xs text-muted">
+              <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-brand-tint text-brand">
+                <Icon name="list" className="h-5 w-5" />
+              </span>
               Pilih satu penugasan di daftar untuk melihat detail dan linimasa aktivitasnya.
             </div>
           ) : (
