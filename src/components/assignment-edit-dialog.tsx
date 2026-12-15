@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { ConfirmDialog } from "./confirm-dialog";
 
 interface Option {
   id: number;
@@ -34,6 +35,7 @@ export default function AssignmentEditDialog({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [newMemberId, setNewMemberId] = useState<number>(0);
+  const [confirmRemove, setConfirmRemove] = useState<{ id: number; name: string } | null>(null);
 
   const memberIds = new Set(assignment.members.map((m) => m.user_id));
   const candidateMembers = users.filter((u) => u.id !== assignment.pic_id && !memberIds.has(u.id));
@@ -61,6 +63,7 @@ export default function AssignmentEditDialog({
       return;
     }
     setOpen(false);
+    setConfirmRemove(null);
     startTransition(() => router.refresh());
   }
 
@@ -78,6 +81,7 @@ export default function AssignmentEditDialog({
       return;
     }
     setNewMemberId(0);
+    setConfirmRemove(null);
     startTransition(() => router.refresh());
   }
 
@@ -91,6 +95,7 @@ export default function AssignmentEditDialog({
       setError(body?.error?.message ?? "Gagal menghapus anggota");
       return;
     }
+    setConfirmRemove(null);
     startTransition(() => router.refresh());
   }
 
@@ -113,15 +118,8 @@ export default function AssignmentEditDialog({
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-foreground/40 p-4 sm:items-center">
           <div className="w-full max-w-[680px] rounded-[14px] bg-surface p-6 shadow-xl">
-            <div className="flex items-start justify-between">
+            <div>
               <h3 className="text-lg font-bold text-foreground">Edit Metadata &amp; Anggota</h3>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-2 py-1 text-xs font-medium text-muted hover:bg-hover"
-              >
-                Tutup
-              </button>
             </div>
 
             <form action={saveMetadata} className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -140,7 +138,7 @@ export default function AssignmentEditDialog({
               </label>
 
               <label>
-                <span className="text-[11px] font-semibold text-foreground">Jenis</span>
+                <span className="text-[11px] font-semibold text-foreground">Jenis Penugasan</span>
                 <select name="type_id" defaultValue={assignment.type_id} className={inputClass}>
                   {types.map((t) => (
                     <option key={t.id} value={t.id}>{t.name}</option>
@@ -206,7 +204,7 @@ export default function AssignmentEditDialog({
                     <button
                       type="button"
                       disabled={pending}
-                      onClick={() => void removeMember(m.user_id)}
+                      onClick={() => setConfirmRemove({ id: m.user_id, name: m.user.name })}
                       className="text-brand-deep/70 hover:text-status-can"
                       aria-label={`Hapus ${m.user.name}`}
                     >
@@ -244,6 +242,17 @@ export default function AssignmentEditDialog({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmRemove)}
+        title="Hapus Anggota Tim?"
+        message={`Apakah Anda yakin ingin menghapus ${confirmRemove?.name ?? "anggota"} dari penugasan ini?`}
+        pending={pending}
+        onCancel={() => setConfirmRemove(null)}
+        onConfirm={() => {
+          if (confirmRemove) void removeMember(confirmRemove.id);
+        }}
+      />
     </>
   );
 }

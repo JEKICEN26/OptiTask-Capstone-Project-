@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { StatusCode, UserRole } from "@prisma/client";
 import { NOTE_REQUIRED, STATUS_BY_CODE, TRANSITIONS, canTransition } from "@/lib/status";
+import { ConfirmDialog } from "./confirm-dialog";
 import { StatusBadge } from "./status-badge";
 
 export interface TimelineActivity {
@@ -51,6 +52,7 @@ export default function ActivityTimeline({
   const [showHistory, setShowHistory] = useState(false);
   const [detail, setDetail] = useState("");
   const [picId, setPicId] = useState<number>(users[0]?.id ?? 0);
+  const [confirmDeactivate, setConfirmDeactivate] = useState<{ id: number; code: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function addActivity(e: React.FormEvent) {
@@ -68,6 +70,7 @@ export default function ActivityTimeline({
     }
     setDetail("");
     setShowAdd(false);
+    setConfirmDeactivate(null);
     startTransition(() => router.refresh());
   }
 
@@ -75,7 +78,7 @@ export default function ActivityTimeline({
     setError(null);
     let note: string | null = null;
     if (NOTE_REQUIRED.includes(to)) {
-      const input = window.prompt(`Catatan wajib untuk status ${to} (BR-16):`);
+      const input = window.prompt(`Catatan wajib untuk status ${to}:`);
       if (!input || !input.trim()) return;
       note = input.trim();
     }
@@ -90,6 +93,7 @@ export default function ActivityTimeline({
       setError(body?.error?.message ?? "Gagal mengubah status langkah");
       return;
     }
+    setConfirmDeactivate(null);
     startTransition(() => router.refresh());
   }
 
@@ -101,6 +105,7 @@ export default function ActivityTimeline({
       setError(body?.error?.message ?? "Gagal menonaktifkan langkah");
       return;
     }
+    setConfirmDeactivate(null);
     startTransition(() => router.refresh());
   }
 
@@ -234,7 +239,12 @@ export default function ActivityTimeline({
                       <button
                         type="button"
                         disabled={pending}
-                        onClick={() => void deactivateActivity(a.id)}
+                        onClick={() =>
+                          setConfirmDeactivate({
+                            id: a.id,
+                            code: a.activity_code ?? `Langkah ${a.sequence_number}`,
+                          })
+                        }
                         className="text-[10px] text-muted hover:text-status-can"
                       >
                         Nonaktifkan
@@ -270,6 +280,17 @@ export default function ActivityTimeline({
           {history.length === 0 && <li className="py-2 text-muted">Belum ada riwayat perubahan status.</li>}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmDeactivate)}
+        title="Nonaktifkan Aktivitas?"
+        message={`Aktivitas ${confirmDeactivate?.code ?? ""} akan dinonaktifkan (soft delete) dan status penugasan induk akan disinkronkan ulang.`}
+        pending={pending}
+        onCancel={() => setConfirmDeactivate(null)}
+        onConfirm={() => {
+          if (confirmDeactivate) void deactivateActivity(confirmDeactivate.id);
+        }}
+      />
     </div>
   );
 }

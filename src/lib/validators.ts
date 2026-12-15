@@ -79,7 +79,7 @@ export const assignmentCreateSchema = z.object({
     ctx.addIssue({
       code: "custom",
       path: ["member_ids"],
-      message: "PIC utama tidak boleh didaftarkan sebagai anggota (BR-52)",
+      message: "PIC utama tidak boleh didaftarkan sebagai anggota",
     });
   }
   if (new Set(val.member_ids).size !== val.member_ids.length) {
@@ -150,7 +150,7 @@ export const listQuerySchema = z.object({
   sort: z
     .string()
     .regex(/^[a-z_]+:(asc|desc)$/, "Format urutan: kolom:asc|desc")
-    .default("deadline:asc")
+    .default("created_at:desc")
     .refine((v) => SORTABLE.includes(v.split(":")[0] as (typeof SORTABLE)[number]), "Kolom urutan tidak diizinkan"),
 });
 

@@ -69,7 +69,7 @@ export async function syncAssignmentFromActivities(
       from: assignment.status,
       to: "VRF",
       actorType: "SYSTEM",
-      note: "Seluruh aktivitas aktif selesai (BR-20)",
+      note: "Seluruh aktivitas aktif selesai",
     });
     return { status: "VRF", changed: true };
   }
@@ -90,7 +90,7 @@ export async function syncAssignmentFromActivities(
       from: assignment.status,
       to: "IPR",
       actorType: "SYSTEM",
-      note: "Aktivitas belum seluruhnya selesai (BR-21)",
+      note: "Aktivitas belum seluruhnya selesai",
     });
     return { status: "IPR", changed: true };
   }

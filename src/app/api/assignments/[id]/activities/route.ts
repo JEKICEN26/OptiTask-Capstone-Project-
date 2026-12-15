@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { errors, ok } from "@/lib/api";
+import { errors, fail, ok } from "@/lib/api";
 import { formatActivityCode } from "@/lib/codes";
 import { getCurrentUser } from "@/lib/session";
 import { canWriteAssignment, readScope } from "@/lib/scope";
@@ -43,7 +43,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const id = parsePositiveInt((await ctx.params).id);
     if (!id) return errors.notFound("Penugasan");
 
-    const assignment = await prisma.assignment.findUnique({ where: { id } });
+    const assignment = await prisma.assignment.findUnique({
+      where: { id },
+      include: { members: { select: { user_id: true } } },
+    });
     if (!assignment) return errors.notFound("Penugasan");
     if (!canWriteAssignment(user, assignment.division_id)) return errors.forbidden();
     if (!assignment.is_active) return errors.assignmentInactive();
@@ -52,6 +55,14 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (!parsed.success) return errors.validation(parsed.error);
 
     const { detail, pic_id, notes } = parsed.data;
+    const isTeamMember =
+      pic_id === assignment.pic_id || assignment.members.some((m) => m.user_id === pic_id);
+    if (!isTeamMember) {
+      return fail(422, "VALIDATION_ERROR", "PIC aktivitas harus merupakan PIC utama atau anggota penugasan ini", {
+        pic_id: "Tambahkan pengguna sebagai anggota penugasan terlebih dahulu",
+      });
+    }
+
     const pic = await prisma.user.findUnique({ where: { id: pic_id } });
     if (!pic || !pic.is_active) return errors.picInactive();
     if (user.role === "MANAGER" && pic.division_id !== user.division_id) {

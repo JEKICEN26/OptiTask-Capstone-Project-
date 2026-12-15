@@ -37,7 +37,7 @@ export const errors = {
   predecessorIncomplete: (msg = "Langkah sebelumnya belum selesai") =>
     fail(422, "PREDECESSOR_INCOMPLETE", msg),
   verificationRequired: () =>
-    fail(422, "VERIFICATION_REQUIRED", "Pengesahan hanya berlaku untuk penugasan berstatus VRF (BR-51)"),
+    fail(422, "VERIFICATION_REQUIRED", "Pengesahan hanya berlaku untuk penugasan berstatus Menunggu Verifikasi (VRF)"),
   sequenceConflict: () =>
     fail(409, "SEQUENCE_CONFLICT", "Nomor urut langkah bentrok, silakan coba lagi"),
   picInactive: () => fail(422, "PIC_INACTIVE", "PIC atau anggota tidak aktif"),

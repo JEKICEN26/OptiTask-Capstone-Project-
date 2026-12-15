@@ -141,7 +141,7 @@ export default async function DashboardPage({
       {/* Baris Chart 1: Tren Bulanan + Distribusi Status */}
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
         <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
-          <h2 className="text-sm font-bold text-foreground">Tren Penyelesaian Bulanan (FR-31)</h2>
+          <h2 className="text-sm font-bold text-foreground">Tren Penyelesaian Bulanan</h2>
           <p className="mt-0.5 text-xs text-muted">Throughput penugasan masuk DON per bulan (Asia/Jakarta)</p>
           <div className="mt-6 flex h-44 items-end gap-4">
             {monthlyTrend.map((m) => {
@@ -188,7 +188,7 @@ export default async function DashboardPage({
       {/* Baris Chart 2: Beban PIC + Terlambat per Divisi */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
-          <h2 className="text-sm font-bold text-foreground">Beban Kerja per PIC (BR-43)</h2>
+          <h2 className="text-sm font-bold text-foreground">Beban Kerja per PIC</h2>
           <p className="mt-0.5 text-xs text-muted">Aktivitas aktif yang belum selesai (bukan DON/CAN)</p>
           <ul className="mt-4 space-y-3">
             {picWorkload.map((p) => (
@@ -208,7 +208,7 @@ export default async function DashboardPage({
         </section>
 
         <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
-          <h2 className="text-sm font-bold text-foreground">Terlambat per Divisi (BR-39)</h2>
+          <h2 className="text-sm font-bold text-foreground">Terlambat per Divisi</h2>
           <p className="mt-0.5 text-xs text-muted">Penugasan melewati tenggat dan belum selesai</p>
           <ul className="mt-4 space-y-3">
             {divisionOverdue.map((d) => (

@@ -253,7 +253,7 @@ agar dapat ditelusuri.
 |---|---|---|---|
 | **BR-51** | `WAJIB` Perpindahan `VRF` → `DON` hanya lewat pengesahan oleh Manager atau Admin. Sistem mengisi `verified_by` dan `verified_at`; `verification_note` dan `document_url` opsional. Tidak ada jalur lain menuju `DON` untuk assignment. | N1 #10, N2 (berita acara) | TC-43 |
 | **BR-52** | Assignment punya **satu penanggung jawab utama** (`pic_id`, wajib) dan **nol atau lebih anggota** lewat tabel `assignment_members` (`assignment_id`, `user_id`, `added_by`, `added_at`). Unique gabungan `(assignment_id, user_id)`; PIC utama tidak boleh didaftarkan ganda sebagai anggota. | N1 #2–#3, N2 Q9 | TC-44 |
-| **BR-53** | Anggota assignment mendapat **akses baca** dan boleh mengubah status **activity** yang ditugaskan kepadanya, tetapi tidak boleh mengubah metadata assignment atau status assignment. Activity tetap punya **satu** PIC. | N1 #18, kesederhanaan v1 | TC-40 |
+| **BR-53** | Anggota assignment mendapat **akses baca** dan boleh mengubah status **activity** yang ditugaskan kepadanya, tetapi tidak boleh mengubah metadata assignment atau status assignment. Activity tetap punya **satu** PIC, dan PIC activity wajib berasal dari PIC utama atau anggota penugasan terkait. | N1 #18, kesederhanaan v1 | TC-40 |
 | **BR-54** | Cakupan baca = keanggotaan proyek, bukan divisi. Manager dapat melihat assignment divisi lain bila ia terdaftar sebagai anggota, tetapi tetap tidak dapat mengubahnya. | N1 #20, N1/N2 Q5 | TC-45 |
 | **BR-55** | Dokumen penyelesaian disimpan sebagai **tautan** (`document_url`, maks 500 karakter), bukan unggahan berkas. Unggahan berkas masuk roadmap v2. | N1 (dokumen diunggah ke proyek) | — |
 

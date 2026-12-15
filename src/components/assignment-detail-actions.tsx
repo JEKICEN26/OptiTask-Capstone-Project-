@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { StatusCode, UserRole } from "@prisma/client";
 import { NOTE_REQUIRED, STATUS_BY_CODE, TRANSITIONS, canTransition } from "@/lib/status";
+import { ConfirmDialog } from "./confirm-dialog";
 
 export default function AssignmentDetailActions({
   assignmentId,
@@ -27,6 +28,7 @@ export default function AssignmentDetailActions({
   const [note, setNote] = useState("");
   const [docUrl, setDocUrl] = useState(documentUrl ?? "");
   const [error, setError] = useState<string | null>(null);
+  const [confirmToggle, setConfirmToggle] = useState(false);
   const [pending, startTransition] = useTransition();
 
   if (!canEdit) return null;
@@ -74,6 +76,7 @@ export default function AssignmentDetailActions({
     }
 
     setOpen(false);
+    setConfirmToggle(false);
     startTransition(() => router.refresh());
   }
 
@@ -86,6 +89,7 @@ export default function AssignmentDetailActions({
       setError(body?.error?.message ?? "Gagal mengubah status aktif");
       return;
     }
+    setConfirmToggle(false);
     startTransition(() => router.refresh());
   }
 
@@ -122,12 +126,26 @@ export default function AssignmentDetailActions({
         <button
           type="button"
           disabled={pending}
-          onClick={toggleActive}
+          onClick={() => setConfirmToggle(true)}
           className="rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-muted hover:bg-hover hover:text-status-can disabled:opacity-50"
         >
           {isActive ? "Nonaktifkan" : "Aktifkan Kembali"}
         </button>
       </div>
+
+      <ConfirmDialog
+        open={confirmToggle}
+        title={isActive ? "Nonaktifkan Penugasan?" : "Aktifkan Kembali Penugasan?"}
+        message={
+          isActive
+            ? "Penugasan dan seluruh aktivitasnya akan dinonaktifkan (soft delete) dan disembunyikan dari daftar aktif."
+            : "Penugasan beserta aktivitas yang dinonaktifkan oleh induk akan diaktifkan kembali."
+        }
+        danger={isActive}
+        pending={pending}
+        onCancel={() => setConfirmToggle(false)}
+        onConfirm={() => void toggleActive()}
+      />
 
       {error && !open && <p className="text-xs text-status-can">{error}</p>}
 

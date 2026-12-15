@@ -60,6 +60,7 @@ NFR bertanda **C** boleh dinegosiasikan; NFR bertanda **A** tidak.
 | **NFR-22** | Status tidak hanya warna | Setiap badge status menyertakan teks/kode (bukan warna saja) | WCAG 2.1 kriteria 1.4.1 (penggunaan warna) — sekaligus aman untuk cetak hitam-putih | A | W | Inspeksi visual 8 status |
 | **NFR-23** | Navigasi papan tuts | Form dan modal dapat diselesaikan tanpa mouse; fokus terlihat; `Esc` menutup modal | WCAG 2.1 kriteria 2.1.1 (Keyboard) dan 2.4.7 (Focus Visible) | A | P | Uji manual Tab/Shift+Tab |
 | **NFR-24** | Label form | Setiap input punya `<label>` terhubung; pesan error terbaca pembaca layar | WCAG 2.1 kriteria 1.3.1 (Info and Relationships) dan 3.3.2 (Labels or Instructions) | A | P | Inspeksi DOM |
+| **NFR-33** | Konfirmasi aksi preventif | Setiap aksi destruktif atau berisiko (nonaktifkan penugasan/aktivitas/pengguna, hapus anggota) wajib menampilkan dialog konfirmasi dengan pilihan **Ya** dan **Tidak** | WCAG 2.1 kriteria 3.3.4 (*Error Prevention*) — mencegah perubahan status/penghapusan tidak sengaja akibat salah klik | A | W | Uji klik tiap aksi destruktif |
 
 ## 5. Keterpeliharaan
 

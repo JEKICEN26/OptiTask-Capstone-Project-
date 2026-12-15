@@ -64,13 +64,13 @@ export function canTransition(
   }
   if (entity === "assignment") {
     if (to === "VRF" && actor === "USER") {
-      return { ok: false, reason: "Status VRF hanya ditetapkan sistem (BR-20)" };
+      return { ok: false, reason: "Status VRF hanya ditetapkan otomatis oleh sistem" };
     }
     if (from === "IPR" && to === "DON") {
-      return { ok: false, reason: "Assignment harus melewati VRF sebelum DON (BR-51)" };
+      return { ok: false, reason: "Penugasan harus melewati Menunggu Verifikasi (VRF) sebelum Selesai (DON)" };
     }
     if (from === "DON") {
-      return { ok: false, reason: "DON hanya dapat dibuka lewat endpoint /reopen (BR-16)" };
+      return { ok: false, reason: "Penugasan Selesai hanya dapat dibuka kembali oleh Admin" };
     }
   }
   if (entity === "activity" && to === "VRF") {

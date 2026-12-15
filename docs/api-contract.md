@@ -14,7 +14,7 @@ Rujukan: [`frs.md`](frs.md) · [`business-rules.md`](business-rules.md) · [`erd
 | Autentikasi | Cookie `session` (`httpOnly`, `SameSite=Lax`, `Secure` di produksi) berisi JWT HS256 (`jose`) |
 | Tanggal | ISO 8601 UTC di payload; `deadline` dikirim `YYYY-MM-DD` |
 | Paginasi | `?page=1&pageSize=25` — default 25, maksimum 100 (NFR-05) |
-| Pengurutan | `?sort=deadline:asc` — hanya kolom yang diizinkan (daftar putih) |
+| Pengurutan | `?sort=created_at:desc` (default terbaru dibuat) — hanya kolom yang diizinkan (daftar putih) |
 | ID | Integer pada URL, bukan kode bisnis |
 
 ### 1.1 Envelope respons

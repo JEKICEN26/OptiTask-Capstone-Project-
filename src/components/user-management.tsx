@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { UserRole } from "@prisma/client";
+import { ConfirmDialog } from "./confirm-dialog";
 
 export interface MasterUserRow {
   id: number;
@@ -30,6 +31,7 @@ export default function UserManagement({
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>("PIC");
   const [divisionId, setDivisionId] = useState<number>(divisions[0]?.id ?? 0);
+  const [confirmUser, setConfirmUser] = useState<MasterUserRow | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function createUser(e: React.FormEvent) {
@@ -49,6 +51,7 @@ export default function UserManagement({
     setEmail("");
     setPassword("");
     setShowAdd(false);
+    setConfirmUser(null);
     startTransition(() => router.refresh());
   }
 
@@ -64,6 +67,7 @@ export default function UserManagement({
       setError(body?.error?.message ?? "Gagal memperbarui pengguna");
       return;
     }
+    setConfirmUser(null);
     startTransition(() => router.refresh());
   }
 
@@ -178,7 +182,7 @@ export default function UserManagement({
                     <button
                       type="button"
                       disabled={pending}
-                      onClick={() => void toggleActive(u)}
+                      onClick={() => setConfirmUser(u)}
                       className="text-xs font-medium text-muted hover:text-foreground disabled:opacity-50"
                     >
                       {u.is_active ? "Nonaktifkan" : "Aktifkan"}
@@ -190,6 +194,22 @@ export default function UserManagement({
           </tbody>
         </table>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmUser)}
+        title={confirmUser?.is_active ? "Nonaktifkan Pengguna?" : "Aktifkan Kembali Pengguna?"}
+        message={
+          confirmUser?.is_active
+            ? `Pengguna ${confirmUser.name} tidak akan bisa masuk atau dipilih sebagai PIC selama dinonaktifkan.`
+            : `Pengguna ${confirmUser?.name ?? ""} akan diaktifkan kembali.`
+        }
+        danger={Boolean(confirmUser?.is_active)}
+        pending={pending}
+        onCancel={() => setConfirmUser(null)}
+        onConfirm={() => {
+          if (confirmUser) void toggleActive(confirmUser);
+        }}
+      />
     </section>
   );
 }

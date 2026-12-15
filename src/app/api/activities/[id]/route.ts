@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { errors, ok } from "@/lib/api";
+import { errors, fail, ok } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { canWriteAssignment } from "@/lib/scope";
 import { activityUpdateSchema } from "@/lib/validators";
@@ -16,7 +16,11 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 
     const existing = await prisma.activity.findUnique({
       where: { id },
-      include: { assignment: { select: { division_id: true, is_active: true } } },
+      include: {
+        assignment: {
+          select: { division_id: true, is_active: true, pic_id: true, members: { select: { user_id: true } } },
+        },
+      },
     });
     if (!existing) return errors.notFound("Aktivitas");
     if (!existing.is_active || !existing.assignment.is_active) return errors.assignmentInactive();
@@ -35,6 +39,14 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     }
 
     if (parsed.data.pic_id !== undefined) {
+      const isTeamMember =
+        parsed.data.pic_id === existing.assignment.pic_id ||
+        existing.assignment.members.some((m) => m.user_id === parsed.data.pic_id);
+      if (!isTeamMember) {
+        return fail(422, "VALIDATION_ERROR", "PIC aktivitas harus merupakan PIC utama atau anggota penugasan ini", {
+          pic_id: "Tambahkan pengguna sebagai anggota penugasan terlebih dahulu",
+        });
+      }
       const pic = await prisma.user.findUnique({ where: { id: parsed.data.pic_id } });
       if (!pic || !pic.is_active) return errors.picInactive();
       if (user.role === "MANAGER" && pic.division_id !== user.division_id) {
