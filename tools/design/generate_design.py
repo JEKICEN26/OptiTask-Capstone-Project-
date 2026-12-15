@@ -471,7 +471,7 @@ def _draw_list_table(p, selected_row: int | None):
 
 
 def frame_list(p):
-    shell(p, "assignments", "Penugasan", "40 penugasan aktif · cakupan sesuai peran (BR-54)", "+ Penugasan baru", "04_form")
+    shell(p, "assignments", "Penugasan", "40 penugasan aktif · sesuai akses peran", "+ Penugasan baru", "04_form")
     _draw_list_table(p, selected_row=None)
 
     rect(p, 998, 168, 410, 680, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
@@ -482,7 +482,7 @@ def frame_list(p):
 
 
 def frame_detail(p):
-    shell(p, "assignments", "Penugasan", "40 penugasan aktif · cakupan sesuai peran (BR-54)", "+ Penugasan baru", "04_form")
+    shell(p, "assignments", "Penugasan", "40 penugasan aktif · sesuai akses peran", "+ Penugasan baru", "04_form")
     _draw_list_table(p, selected_row=0)
 
     rect(p, 998, 168, 410, 680, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
@@ -546,7 +546,7 @@ def frame_form(p):
     rect(p, 370, 130, 700, 630, fill=C["surface"], r=16, stroke=C["line"], effects=SHADOW_LG)
 
     txt(p, 402, 162, "Penugasan baru", size=20, bold=True)
-    txt(p, 402, 190, "Kode ASG-xxxxx dibuat otomatis di dalam transaksi saat disimpan (BR-01).", size=12, color=C["muted"])
+    txt(p, 402, 190, "Kode ASG-xxxxx dibuat otomatis saat disimpan.", size=12, color=C["muted"])
     icon(p, 1022, 164, 18, "close", C["muted"])
     hotspot(p, 1014, 156, 34, 34, "02_list", "tutup modal form")
 
@@ -680,7 +680,7 @@ def frame_dash(p):
 
     # Chart 1: Tren Bulanan
     rect(p, 272, 226, 680, 300, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
-    txt(p, 296, 246, "Tren Penyelesaian Bulanan (FR-31)", size=14, bold=True)
+    txt(p, 296, 246, "Tren Penyelesaian Bulanan", size=14, bold=True)
     txt(p, 296, 266, "Throughput penugasan masuk DON per bulan (Asia/Jakarta)", size=11, color=C["muted"])
     months = [("Jul", 4, 62), ("Agu", 6, 94), ("Sep", 5, 78), ("Okt", 8, 126), ("Nov", 7, 110), ("Des", 10, 156)]
     for i, (m, cnt, bh) in enumerate(months):
@@ -704,7 +704,7 @@ def frame_dash(p):
 
     # Chart 3: Beban per PIC
     rect(p, 272, 546, 558, 304, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
-    txt(p, 296, 566, "Beban Kerja per PIC (BR-43)", size=14, bold=True)
+    txt(p, 296, 566, "Beban Kerja per PIC", size=14, bold=True)
     txt(p, 296, 586, "Aktivitas aktif yang belum selesai (status bukan DON/CAN)", size=11, color=C["muted"])
     pics = [("Farah Nadhira", 9, 250), ("Damar Prakoso", 7, 195), ("Elang Saputra", 6, 168), ("Gita Larasati", 4, 112), ("Hendra Wibisono", 3, 84)]
     for i, (nm, cnt, bw) in enumerate(pics):
@@ -716,7 +716,7 @@ def frame_dash(p):
 
     # Chart 4: Terlambat per Divisi
     rect(p, 850, 546, 558, 304, fill=C["surface"], r=12, stroke=C["line"], effects=SHADOW_SM)
-    txt(p, 874, 566, "Terlambat per Divisi (BR-39)", size=14, bold=True)
+    txt(p, 874, 566, "Terlambat per Divisi", size=14, bold=True)
     txt(p, 874, 586, "Penugasan melewati tenggat dan belum selesai", size=11, color=C["muted"])
     for i, (dv, cnt, bw) in enumerate([("IT Infrastructure", 3, 210), ("Service Desk", 2, 140), ("Application Dev", 1, 70), ("IT Governance", 0, 0)]):
         dy = 632 + i * 48
@@ -734,7 +734,7 @@ def frame_status(p):
     rect(p, 430, 165, 580, 570, fill=C["surface"], r=16, stroke=C["line"], effects=SHADOW_LG)
 
     txt(p, 462, 196, "Pengesahan Penyelesaian (VRF → DON)", size=19, bold=True)
-    txt(p, 462, 224, "ASG-00002 · Prosedur pencadangan kuartal IV (BR-51)", size=12, color=C["muted"])
+    txt(p, 462, 224, "ASG-00002 · Prosedur pencadangan kuartal IV", size=12, color=C["muted"])
     icon(p, 962, 198, 18, "close", C["muted"])
     hotspot(p, 954, 190, 34, 34, "03_detail", "tutup modal verifikasi")
     hr(p, 430, 256, 580)
@@ -753,7 +753,7 @@ def frame_status(p):
         txt(p, 510, oy + 11, lbl, size=13, color=C["ink"], bold=True)
         txt(p, 510, oy + 31, desc, size=11, color=C["muted"])
 
-    txt(p, 462, 448, "Tautan dokumen / berita acara (opsional, BR-55)", size=11, bold=True)
+    txt(p, 462, 448, "Tautan dokumen / berita acara (opsional)", size=11, bold=True)
     rect(p, 462, 470, 516, 38, fill=C["surface"], r=8, stroke=C["line"])
     icon(p, 474, 481, 15, "link", C["muted"])
     txt(p, 496, 480, "https://docs.example.com/ba-2026-014", size=12, color=C["ink"])
@@ -813,15 +813,15 @@ def frame_states(p):
     txt(p, 118, 623, "Penugasan ASG-00041 berhasil dibuat.", size=13, color="#FFFFFF", bold=True)
     rect(p, 72, 678, 608, 56, fill=STATUS_TINT["WTG"], r=10, stroke=C["WTG"])
     icon(p, 90, 697, 18, "alert", C["WTG"], stroke_w=2.0)
-    txt(p, 118, 697, "Mode baca saja: Anda hanya terdaftar sebagai anggota proyek ini (BR-54).", size=12, color=C["ink2"], bold=True)
+    txt(p, 118, 697, "Mode baca saja: Anda hanya terdaftar sebagai anggota proyek ini.", size=12, color=C["ink2"], bold=True)
 
     rect(p, 736, 546, 656, 300, fill=C["surface"], r=14, stroke=C["line"], effects=SHADOW_SM)
-    txt(p, 760, 568, "5. VALIDASI FIELD (ZOD / BR-33, BR-34)", size=10, color=C["muted"], bold=True)
+    txt(p, 760, 568, "5. VALIDASI FIELD", size=10, color=C["muted"], bold=True)
     txt(p, 760, 610, "Tenggat *", size=11, bold=True)
     rect(p, 760, 632, 608, 40, fill=C["surface"], r=8, stroke=C["CAN"], stroke_w=2)
     txt(p, 774, 643, "2026-12-01", size=13, color=C["ink"])
     icon(p, 1338, 644, 16, "calendar", C["CAN"])
-    txt(p, 760, 680, "Tenggat tidak boleh lebih awal dari hari ini (Asia/Jakarta, BR-34).", size=11, color=C["CAN"], bold=True)
+    txt(p, 760, 680, "Tenggat tidak boleh lebih awal dari hari ini.", size=11, color=C["CAN"], bold=True)
 
 
 # ================================================================ 09 · Mobile Daftar
@@ -915,7 +915,7 @@ def frame_ov_quick_search(p):
     items = [
         ("ASG-00001", "Migrasi layanan berkas terpusat", "IT Infrastructure · Damar P.", "IPR", "03_detail"),
         ("ASG-00002", "Prosedur pencadangan kuartal IV", "Application Dev · Farah N.", "VRF", "07_status"),
-        ("Dashboard KPI", "Lihat ringkasan & tren bulanan", "Analitik · FR-29", None, "06_dash"),
+        ("Dashboard KPI", "Lihat ringkasan & tren bulanan", "Analitik", None, "06_dash"),
     ]
     for i, (code, title, sub, st, dest) in enumerate(items):
         iy = 98 + i * 72
