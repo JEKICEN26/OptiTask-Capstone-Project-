@@ -54,7 +54,9 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <p className="text-xs text-brand-soft">Capstone Project · Clean-room · 100% Data Sintetis</p>
+        <p className="text-xs text-brand-soft">
+          Capstone Project · Clean-room · 100% Data Sintetis
+        </p>
       </section>
 
       <section className="flex items-center justify-center bg-canvas p-6">
@@ -106,9 +108,15 @@ export default function LoginPage() {
           <div className="mt-5 rounded-lg border border-brand-soft bg-brand-tint p-3 text-[11px] text-ink-2">
             <div className="font-semibold text-brand-deep">Akun Demo (kata sandi: password123)</div>
             <div className="mt-1 space-y-0.5">
-              <div>Admin: <code className="font-mono">ayu@example.com</code></div>
-              <div>Manager: <code className="font-mono">bagas@example.com</code></div>
-              <div>PIC: <code className="font-mono">damar@example.com</code></div>
+              <div>
+                Admin: <code className="font-mono">ayu@example.com</code>
+              </div>
+              <div>
+                Manager: <code className="font-mono">bagas@example.com</code>
+              </div>
+              <div>
+                PIC: <code className="font-mono">damar@example.com</code>
+              </div>
             </div>
           </div>
         </div>

@@ -25,7 +25,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
     const { to, note } = parsed.data;
     const check = canTransition("assignment", existing.status, to, "USER");
-    if (!check.ok) return fail(422, "ILLEGAL_TRANSITION", check.reason ?? "Transisi tidak diizinkan");
+    if (!check.ok)
+      return fail(422, "ILLEGAL_TRANSITION", check.reason ?? "Transisi tidak diizinkan");
 
     if (NOTE_REQUIRED.includes(to) && !note?.trim()) {
       return fail(400, "VALIDATION_ERROR", "Catatan wajib diisi", {

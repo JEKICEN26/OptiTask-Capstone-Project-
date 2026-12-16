@@ -15,7 +15,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 
     const assignment = await prisma.assignment.findFirst({
       where: { AND: [{ id }, readScope(user)] },
-      select: { id: true, activities: { select: { id: true, activity_code: true, sequence_number: true } } },
+      select: {
+        id: true,
+        activities: { select: { id: true, activity_code: true, sequence_number: true } },
+      },
     });
     if (!assignment) return errors.notFound("Penugasan");
 
@@ -26,7 +29,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       where: {
         OR: [
           { entity_type: "ASSIGNMENT", entity_id: id },
-          ...(activityIds.length ? [{ entity_type: "ACTIVITY" as const, entity_id: { in: activityIds } }] : []),
+          ...(activityIds.length
+            ? [{ entity_type: "ACTIVITY" as const, entity_id: { in: activityIds } }]
+            : []),
         ],
       },
       include: { actor: { select: { id: true, name: true, role: true } } },
@@ -36,7 +41,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     return ok(
       entries.map((e) => ({
         ...e,
-        entity_code: e.entity_type === "ACTIVITY" ? (activityCodeById.get(e.entity_id) ?? null) : null,
+        entity_code:
+          e.entity_type === "ACTIVITY" ? (activityCodeById.get(e.entity_id) ?? null) : null,
       })),
     );
   } catch (e) {

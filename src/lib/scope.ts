@@ -10,10 +10,7 @@ export function readScope(user: CurrentUser): Prisma.AssignmentWhereInput {
   if (user.role === "ADMIN") return {};
   if (user.role === "MANAGER") {
     return {
-      OR: [
-        { division_id: user.division_id },
-        { members: { some: { user_id: user.id } } },
-      ],
+      OR: [{ division_id: user.division_id }, { members: { some: { user_id: user.id } } }],
     };
   }
   return {

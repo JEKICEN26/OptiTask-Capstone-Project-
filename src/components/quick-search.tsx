@@ -111,8 +111,12 @@ export function QuickSearch() {
                     className="flex w-full items-center justify-between gap-3 rounded-[10px] border border-line bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-brand-soft hover:bg-brand-tint"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="font-mono text-[11px] font-bold text-brand">{h.assignment_code}</div>
-                      <div className="truncate text-[13px] font-semibold text-foreground">{h.title}</div>
+                      <div className="font-mono text-[11px] font-bold text-brand">
+                        {h.assignment_code}
+                      </div>
+                      <div className="truncate text-[13px] font-semibold text-foreground">
+                        {h.title}
+                      </div>
                       <div className="text-[11px] text-muted">
                         {h.division.name} · {h.pic.name}
                       </div>
@@ -124,7 +128,9 @@ export function QuickSearch() {
                 </li>
               ))}
               {!loading && hits.length === 0 && (
-                <li className="py-6 text-center text-xs text-muted">Tidak ada penugasan yang cocok.</li>
+                <li className="py-6 text-center text-xs text-muted">
+                  Tidak ada penugasan yang cocok.
+                </li>
               )}
             </ul>
           </div>

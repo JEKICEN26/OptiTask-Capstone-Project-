@@ -27,7 +27,11 @@ export default async function DashboardPage({
   const [dash, divisions] = await Promise.all([
     getDashboardData(user, 6, divisionId),
     user.role !== "PIC"
-      ? prisma.division.findMany({ where: { is_active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } })
+      ? prisma.division.findMany({
+          where: { is_active: true },
+          orderBy: { name: "asc" },
+          select: { id: true, name: true },
+        })
       : Promise.resolve([]),
   ]);
 
@@ -37,7 +41,14 @@ export default async function DashboardPage({
   const maxPic = Math.max(1, ...picWorkload.map((p) => p.count));
   const maxDivOverdue = Math.max(1, ...divisionOverdue.map((d) => d.count));
 
-  const cards: { label: string; value: number; sub: string; color: string; icon: IconName; href: string }[] = [
+  const cards: {
+    label: string;
+    value: number;
+    sub: string;
+    color: string;
+    icon: IconName;
+    href: string;
+  }[] = [
     {
       label: "TOTAL AKTIF",
       value: kpis.totalActive,
@@ -49,7 +60,9 @@ export default async function DashboardPage({
     {
       label: "DIKERJAKAN",
       value: kpis.inProgress,
-      sub: kpis.totalActive ? `${Math.round((kpis.inProgress / kpis.totalActive) * 100)}% dari aktif` : "0% dari aktif",
+      sub: kpis.totalActive
+        ? `${Math.round((kpis.inProgress / kpis.totalActive) * 100)}% dari aktif`
+        : "0% dari aktif",
       color: "var(--status-ipr)",
       icon: "clock",
       href: "/assignments?status=IPR",
@@ -125,12 +138,19 @@ export default async function DashboardPage({
             style={{ borderTopColor: c.color }}
           >
             <div className="flex items-start justify-between gap-2">
-              <dt className="text-[10px] font-bold uppercase tracking-wider text-muted">{c.label}</dt>
-              <span className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-canvas" style={{ color: c.color }}>
+              <dt className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                {c.label}
+              </dt>
+              <span
+                className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-canvas"
+                style={{ color: c.color }}
+              >
                 <Icon name={c.icon} className="h-3.5 w-3.5" />
               </span>
             </div>
-            <dd className="mt-1 text-3xl font-bold tabular-nums leading-tight text-foreground">{c.value}</dd>
+            <dd className="mt-1 text-3xl font-bold tabular-nums leading-tight text-foreground">
+              {c.value}
+            </dd>
             <span className="mt-1 block text-[11px] font-semibold" style={{ color: c.color }}>
               {c.sub}
             </span>
@@ -142,13 +162,17 @@ export default async function DashboardPage({
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
         <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
           <h2 className="text-sm font-bold text-foreground">Tren Penyelesaian Bulanan</h2>
-          <p className="mt-0.5 text-xs text-muted">Throughput penugasan masuk DON per bulan (Asia/Jakarta)</p>
+          <p className="mt-0.5 text-xs text-muted">
+            Throughput penugasan masuk DON per bulan (Asia/Jakarta)
+          </p>
           <div className="mt-6 flex h-44 items-end gap-4">
             {monthlyTrend.map((m) => {
               const pct = Math.max(8, Math.round((m.completed / maxTrend) * 100));
               return (
                 <div key={m.period} className="flex flex-1 flex-col items-center gap-1.5">
-                  <span className="text-xs font-semibold tabular-nums text-ink-2">{m.completed}</span>
+                  <span className="text-xs font-semibold tabular-nums text-ink-2">
+                    {m.completed}
+                  </span>
                   <div className="flex h-32 w-full items-end">
                     <div
                       className="w-full rounded-t-md bg-brand transition-all"
@@ -189,7 +213,9 @@ export default async function DashboardPage({
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
           <h2 className="text-sm font-bold text-foreground">Beban Kerja per PIC</h2>
-          <p className="mt-0.5 text-xs text-muted">Aktivitas aktif yang belum selesai (bukan DON/CAN)</p>
+          <p className="mt-0.5 text-xs text-muted">
+            Aktivitas aktif yang belum selesai (bukan DON/CAN)
+          </p>
           <ul className="mt-4 space-y-3">
             {picWorkload.map((p) => (
               <li key={p.name} className="flex items-center gap-3 text-xs">
@@ -203,7 +229,9 @@ export default async function DashboardPage({
                 <span className="w-12 text-right tabular-nums text-muted">{p.count} akt</span>
               </li>
             ))}
-            {picWorkload.length === 0 && <li className="text-xs text-muted">Tidak ada aktivitas terbuka.</li>}
+            {picWorkload.length === 0 && (
+              <li className="text-xs text-muted">Tidak ada aktivitas terbuka.</li>
+            )}
           </ul>
         </section>
 
@@ -217,10 +245,14 @@ export default async function DashboardPage({
                 <div className="h-3 flex-1 overflow-hidden rounded-full bg-hover">
                   <div
                     className="h-full rounded-full bg-status-can"
-                    style={{ width: `${Math.max(6, Math.round((d.count / maxDivOverdue) * 100))}%` }}
+                    style={{
+                      width: `${Math.max(6, Math.round((d.count / maxDivOverdue) * 100))}%`,
+                    }}
                   />
                 </div>
-                <span className="w-8 text-right font-bold tabular-nums text-status-can">{d.count}</span>
+                <span className="w-8 text-right font-bold tabular-nums text-status-can">
+                  {d.count}
+                </span>
               </li>
             ))}
             {divisionOverdue.length === 0 && (

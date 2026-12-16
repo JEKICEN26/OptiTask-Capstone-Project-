@@ -6,9 +6,7 @@ import { z } from "zod";
 const id = z.number().int().positive();
 
 /** Tanggal tanpa jam, format YYYY-MM-DD. */
-const isoDate = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD");
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD");
 
 /** Tanggal hari ini menurut Asia/Jakarta, dalam bentuk YYYY-MM-DD. */
 function todayJakarta(): string {
@@ -24,7 +22,10 @@ function todayJakarta(): string {
 const urlOptional = z
   .string()
   .max(500, "Tautan maksimal 500 karakter")
-  .refine((v) => v === "" || /^https?:\/\/\S+$/i.test(v), "Tautan harus diawali http:// atau https://")
+  .refine(
+    (v) => v === "" || /^https?:\/\/\S+$/i.test(v),
+    "Tautan harus diawali http:// atau https://",
+  )
   .optional()
   .nullable();
 
@@ -61,31 +62,36 @@ export const assignmentTypeSchema = z.object({
 
 // ------------------------------------------------------------------ assignment
 
-export const assignmentCreateSchema = z.object({
-  title: z.string().trim().min(5, "Judul minimal 5 karakter").max(150, "Judul maksimal 150 karakter"),
-  division_id: id,
-  pic_id: id,
-  type_id: id,
-  deadline: isoDate.refine((v) => v >= todayJakarta(), "Tenggat tidak boleh lebih awal dari hari ini"),
-  notes: z.string().trim().max(1000).optional().nullable(),
-  document_url: urlOptional,
-  member_ids: z
-    .array(id)
-    .max(20, "Maksimal 20 anggota")
-    .optional()
-    .default([]),
-}).superRefine((val, ctx) => {
-  if (val.member_ids.includes(val.pic_id)) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["member_ids"],
-      message: "PIC utama tidak boleh didaftarkan sebagai anggota",
-    });
-  }
-  if (new Set(val.member_ids).size !== val.member_ids.length) {
-    ctx.addIssue({ code: "custom", path: ["member_ids"], message: "Anggota tidak boleh ganda" });
-  }
-});
+export const assignmentCreateSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(5, "Judul minimal 5 karakter")
+      .max(150, "Judul maksimal 150 karakter"),
+    division_id: id,
+    pic_id: id,
+    type_id: id,
+    deadline: isoDate.refine(
+      (v) => v >= todayJakarta(),
+      "Tenggat tidak boleh lebih awal dari hari ini",
+    ),
+    notes: z.string().trim().max(1000).optional().nullable(),
+    document_url: urlOptional,
+    member_ids: z.array(id).max(20, "Maksimal 20 anggota").optional().default([]),
+  })
+  .superRefine((val, ctx) => {
+    if (val.member_ids.includes(val.pic_id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["member_ids"],
+        message: "PIC utama tidak boleh didaftarkan sebagai anggota",
+      });
+    }
+    if (new Set(val.member_ids).size !== val.member_ids.length) {
+      ctx.addIssue({ code: "custom", path: ["member_ids"], message: "Anggota tidak boleh ganda" });
+    }
+  });
 
 /** Saat mengubah, tenggat lampau diizinkan (BR-34). */
 export const assignmentUpdateSchema = z.object({
@@ -117,7 +123,11 @@ export const memberSchema = z.object({ user_id: id });
 // ------------------------------------------------------------------ activity
 
 export const activityCreateSchema = z.object({
-  detail: z.string().trim().min(5, "Rincian minimal 5 karakter").max(500, "Rincian maksimal 500 karakter"),
+  detail: z
+    .string()
+    .trim()
+    .min(5, "Rincian minimal 5 karakter")
+    .max(500, "Rincian maksimal 500 karakter"),
   pic_id: id,
   notes: z.string().trim().max(1000).optional().nullable(),
 });
@@ -130,7 +140,14 @@ export const activityUpdateSchema = z.object({
 
 // ------------------------------------------------------------------ query
 
-const SORTABLE = ["deadline", "created_at", "updated_at", "assignment_code", "title", "status"] as const;
+const SORTABLE = [
+  "deadline",
+  "created_at",
+  "updated_at",
+  "assignment_code",
+  "title",
+  "status",
+] as const;
 
 export const listQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -151,7 +168,10 @@ export const listQuerySchema = z.object({
     .string()
     .regex(/^[a-z_]+:(asc|desc)$/, "Format urutan: kolom:asc|desc")
     .default("created_at:desc")
-    .refine((v) => SORTABLE.includes(v.split(":")[0] as (typeof SORTABLE)[number]), "Kolom urutan tidak diizinkan"),
+    .refine(
+      (v) => SORTABLE.includes(v.split(":")[0] as (typeof SORTABLE)[number]),
+      "Kolom urutan tidak diizinkan",
+    ),
 });
 
 export type AssignmentCreateInput = z.infer<typeof assignmentCreateSchema>;

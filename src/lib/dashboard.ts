@@ -102,7 +102,10 @@ export async function getDashboardData(user: CurrentUser, months = 6, divisionId
 
       const startDay = new Date(jakartaDate(a.created_at));
       const endDay = new Date(jakartaDate(donAt));
-      const diffDays = Math.max(0, Math.floor((endDay.getTime() - startDay.getTime()) / 86_400_000));
+      const diffDays = Math.max(
+        0,
+        Math.floor((endDay.getTime() - startDay.getTime()) / 86_400_000),
+      );
       cycleSum += diffDays;
       cycleCount += 1;
     }

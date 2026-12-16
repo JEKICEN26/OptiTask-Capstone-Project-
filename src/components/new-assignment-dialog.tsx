@@ -84,7 +84,9 @@ export default function NewAssignmentDialog({
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-foreground/40 p-4 sm:items-center">
           <div className="w-full max-w-[700px] rounded-[14px] bg-surface p-6 shadow-xl">
             <div>
-              <h2 className="text-[19px] font-semibold tracking-tight text-foreground">Penugasan baru</h2>
+              <h2 className="text-[19px] font-semibold tracking-tight text-foreground">
+                Penugasan baru
+              </h2>
               <p className="mt-0.5 text-xs text-muted">Kode ASG dibuat otomatis saat disimpan.</p>
             </div>
 
@@ -92,14 +94,18 @@ export default function NewAssignmentDialog({
               <label className="sm:col-span-2">
                 <span className="text-[11px] font-semibold text-foreground">Judul</span>
                 <input name="title" required minLength={5} maxLength={150} className={inputClass} />
-                {fields.title && <span className="mt-1 block text-xs text-status-can">{fields.title}</span>}
+                {fields.title && (
+                  <span className="mt-1 block text-xs text-status-can">{fields.title}</span>
+                )}
               </label>
 
               <label>
                 <span className="text-[11px] font-semibold text-foreground">Divisi</span>
                 <select name="division_id" defaultValue={defaultDivisionId} className={inputClass}>
                   {divisions.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -108,7 +114,9 @@ export default function NewAssignmentDialog({
                 <span className="text-[11px] font-semibold text-foreground">Jenis Penugasan</span>
                 <select name="type_id" className={inputClass}>
                   {types.map((t) => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -126,20 +134,28 @@ export default function NewAssignmentDialog({
                   className={inputClass}
                 >
                   {users.map((u) => (
-                    <option key={u.id} value={u.id}>{u.name}</option>
+                    <option key={u.id} value={u.id}>
+                      {u.name}
+                    </option>
                   ))}
                 </select>
-                {fields.pic_id && <span className="mt-1 block text-xs text-status-can">{fields.pic_id}</span>}
+                {fields.pic_id && (
+                  <span className="mt-1 block text-xs text-status-can">{fields.pic_id}</span>
+                )}
               </label>
 
               <label>
                 <span className="text-[11px] font-semibold text-foreground">Tenggat</span>
                 <input type="date" name="deadline" required className={inputClass} />
-                {fields.deadline && <span className="mt-1 block text-xs text-status-can">{fields.deadline}</span>}
+                {fields.deadline && (
+                  <span className="mt-1 block text-xs text-status-can">{fields.deadline}</span>
+                )}
               </label>
 
               <div className="sm:col-span-2">
-                <span className="block text-[11px] font-semibold text-foreground">Anggota tim (opsional)</span>
+                <span className="block text-[11px] font-semibold text-foreground">
+                  Anggota tim (opsional)
+                </span>
                 <div className="mt-1 space-y-2 rounded-lg border border-line bg-surface p-2.5">
                   <div className="flex flex-wrap gap-1.5">
                     {selectedMembers.map((u) => (
@@ -174,12 +190,16 @@ export default function NewAssignmentDialog({
                     >
                       <option value="">+ Pilih anggota untuk ditambahkan...</option>
                       {availableMembers.map((u) => (
-                        <option key={u.id} value={u.id}>{u.name}</option>
+                        <option key={u.id} value={u.id}>
+                          {u.name}
+                        </option>
                       ))}
                     </select>
                   )}
                 </div>
-                {fields.member_ids && <span className="mt-1 block text-xs text-status-can">{fields.member_ids}</span>}
+                {fields.member_ids && (
+                  <span className="mt-1 block text-xs text-status-can">{fields.member_ids}</span>
+                )}
               </div>
 
               <label className="sm:col-span-2">
@@ -190,10 +210,18 @@ export default function NewAssignmentDialog({
               {error && <p className="sm:col-span-2 text-sm text-status-can">{error}</p>}
 
               <div className="sm:col-span-2 flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-line bg-surface px-4 py-2 text-[13px] font-medium text-ink-2 hover:bg-hover">
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg border border-line bg-surface px-4 py-2 text-[13px] font-medium text-ink-2 hover:bg-hover"
+                >
                   Batal
                 </button>
-                <button type="submit" disabled={pending} className="rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50">
+                <button
+                  type="submit"
+                  disabled={pending}
+                  className="rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
+                >
                   {pending ? "Menyimpan..." : "Simpan"}
                 </button>
               </div>

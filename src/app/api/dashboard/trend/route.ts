@@ -7,7 +7,8 @@ export async function GET(req: Request) {
   try {
     const user = await getCurrentUser();
     if (!user) return errors.unauthenticated();
-    if (user.role === "PIC") return errors.forbidden("Tren bulanan hanya tersedia untuk Admin dan Manager");
+    if (user.role === "PIC")
+      return errors.forbidden("Tren bulanan hanya tersedia untuk Admin dan Manager");
 
     const sp = new URL(req.url).searchParams;
     const months = Math.min(12, Math.max(1, Number(sp.get("months") ?? 6) || 6));

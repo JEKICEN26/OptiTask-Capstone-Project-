@@ -24,9 +24,14 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
     const { user_id } = parsed.data;
     if (user_id === assignment.pic_id) {
-      return fail(422, "VALIDATION_ERROR", "PIC utama tidak boleh didaftarkan sebagai anggota (BR-52)", {
-        user_id: "Pengguna ini sudah menjadi PIC utama",
-      });
+      return fail(
+        422,
+        "VALIDATION_ERROR",
+        "PIC utama tidak boleh didaftarkan sebagai anggota (BR-52)",
+        {
+          user_id: "Pengguna ini sudah menjadi PIC utama",
+        },
+      );
     }
 
     const target = await prisma.user.findUnique({ where: { id: user_id } });

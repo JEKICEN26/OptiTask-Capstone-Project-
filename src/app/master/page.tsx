@@ -16,11 +16,20 @@ export default async function MasterPage() {
   if (!user) redirect("/login");
 
   const [divisions, types, users] = await Promise.all([
-    prisma.division.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { users: true, assignments: true } } } }),
-    prisma.assignmentType.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { assignments: true } } } }),
+    prisma.division.findMany({
+      orderBy: { name: "asc" },
+      include: { _count: { select: { users: true, assignments: true } } },
+    }),
+    prisma.assignmentType.findMany({
+      orderBy: { name: "asc" },
+      include: { _count: { select: { assignments: true } } },
+    }),
     user.role === "PIC"
       ? Promise.resolve([])
-      : prisma.user.findMany({ orderBy: { name: "asc" }, include: { division: { select: { name: true } } } }),
+      : prisma.user.findMany({
+          orderBy: { name: "asc" },
+          include: { division: { select: { name: true } } },
+        }),
   ]);
 
   const isAdmin = user.role === "ADMIN";
@@ -40,7 +49,10 @@ export default async function MasterPage() {
           </h2>
           <ul className="divide-y divide-line text-[13px]">
             {divisions.map((d) => (
-              <li key={d.id} className="flex items-center justify-between px-4 py-2.5 hover:bg-hover">
+              <li
+                key={d.id}
+                className="flex items-center justify-between px-4 py-2.5 hover:bg-hover"
+              >
                 <span className="font-medium text-foreground">{d.name}</span>
                 <span className="text-xs text-faint">
                   {d._count.users} pengguna · {d._count.assignments} penugasan
@@ -61,7 +73,10 @@ export default async function MasterPage() {
           </h2>
           <ul className="divide-y divide-line text-[13px]">
             {types.map((t) => (
-              <li key={t.id} className="flex items-center justify-between px-4 py-2.5 hover:bg-hover">
+              <li
+                key={t.id}
+                className="flex items-center justify-between px-4 py-2.5 hover:bg-hover"
+              >
                 <span className="font-medium text-foreground">{t.name}</span>
                 <span className="text-xs text-faint">{t._count.assignments} penugasan</span>
               </li>
@@ -77,7 +92,9 @@ export default async function MasterPage() {
         {user.role !== "PIC" && (
           <UserManagement
             users={users}
-            divisions={divisions.filter((d) => d.is_active).map((d) => ({ id: d.id, name: d.name }))}
+            divisions={divisions
+              .filter((d) => d.is_active)
+              .map((d) => ({ id: d.id, name: d.name }))}
             isAdmin={isAdmin}
           />
         )}

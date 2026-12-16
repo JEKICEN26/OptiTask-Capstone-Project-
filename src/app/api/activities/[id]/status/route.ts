@@ -4,7 +4,11 @@ import { getCurrentUser } from "@/lib/session";
 import { canWriteAssignment } from "@/lib/scope";
 import { canTransition, NOTE_REQUIRED } from "@/lib/status";
 import { statusChangeSchema } from "@/lib/validators";
-import { parsePositiveInt, recordStatusHistory, syncAssignmentFromActivities } from "@/lib/workflow";
+import {
+  parsePositiveInt,
+  recordStatusHistory,
+  syncAssignmentFromActivities,
+} from "@/lib/workflow";
 
 // FR-18 / FR-19 / BR-17 / BR-18 / BR-20..BR-24: ubah status langkah & sinkronisasi induk.
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -33,7 +37,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
     const { to, note } = parsed.data;
     const check = canTransition("activity", existing.status, to, "USER");
-    if (!check.ok) return fail(422, "ILLEGAL_TRANSITION", check.reason ?? "Transisi tidak diizinkan");
+    if (!check.ok)
+      return fail(422, "ILLEGAL_TRANSITION", check.reason ?? "Transisi tidak diizinkan");
 
     if (NOTE_REQUIRED.includes(to) && !note?.trim()) {
       return fail(400, "VALIDATION_ERROR", "Catatan wajib diisi", {
@@ -60,7 +65,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     }
 
     // BR-18: tidak boleh mulai IPR jika ada pendahulu aktif yang masih NST.
-    if (to === "IPR" && existing.status !== "WTG" && existing.status !== "HLD" && existing.status !== "DON") {
+    if (
+      to === "IPR" &&
+      existing.status !== "WTG" &&
+      existing.status !== "HLD" &&
+      existing.status !== "DON"
+    ) {
       const nstPred = await prisma.activity.findFirst({
         where: {
           assignment_id: existing.assignment_id,
@@ -96,7 +106,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       const sync = await syncAssignmentFromActivities(tx, existing.assignment_id);
       return {
         activity,
-        assignment: { id: existing.assignment_id, status: sync.status, status_changed: sync.changed },
+        assignment: {
+          id: existing.assignment_id,
+          status: sync.status,
+          status_changed: sync.changed,
+        },
       };
     });
 

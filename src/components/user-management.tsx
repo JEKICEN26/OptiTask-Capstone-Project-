@@ -89,11 +89,16 @@ export default function UserManagement({
       </div>
 
       {error && (
-        <div className="border-b border-line bg-red-50 px-4 py-2 text-xs text-status-can">{error}</div>
+        <div className="border-b border-line bg-red-50 px-4 py-2 text-xs text-status-can">
+          {error}
+        </div>
       )}
 
       {showAdd && isAdmin && (
-        <form onSubmit={createUser} className="grid grid-cols-1 gap-2 border-b border-line bg-canvas p-4 sm:grid-cols-6">
+        <form
+          onSubmit={createUser}
+          className="grid grid-cols-1 gap-2 border-b border-line bg-canvas p-4 sm:grid-cols-6"
+        >
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -173,7 +178,11 @@ export default function UserManagement({
                 </td>
                 <td className="px-4 py-2.5 text-ink-2">{u.division.name}</td>
                 <td className="px-4 py-2.5">
-                  <span className={u.is_active ? "text-xs font-semibold text-status-don" : "text-xs text-faint"}>
+                  <span
+                    className={
+                      u.is_active ? "text-xs font-semibold text-status-don" : "text-xs text-faint"
+                    }
+                  >
                     {u.is_active ? "Aktif" : "Nonaktif"}
                   </span>
                 </td>

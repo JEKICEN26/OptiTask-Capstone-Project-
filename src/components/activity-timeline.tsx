@@ -52,7 +52,9 @@ export default function ActivityTimeline({
   const [showHistory, setShowHistory] = useState(false);
   const [detail, setDetail] = useState("");
   const [picId, setPicId] = useState<number>(users[0]?.id ?? 0);
-  const [confirmDeactivate, setConfirmDeactivate] = useState<{ id: number; code: string } | null>(null);
+  const [confirmDeactivate, setConfirmDeactivate] = useState<{ id: number; code: string } | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   async function addActivity(e: React.FormEvent) {
@@ -150,7 +152,10 @@ export default function ActivityTimeline({
       )}
 
       {showAdd && !showHistory && (
-        <form onSubmit={addActivity} className="space-y-2 rounded-lg border border-line bg-canvas p-3">
+        <form
+          onSubmit={addActivity}
+          className="space-y-2 rounded-lg border border-line bg-canvas p-3"
+        >
           <input
             value={detail}
             onChange={(e) => setDetail(e.target.value)}
@@ -188,8 +193,7 @@ export default function ActivityTimeline({
           {activities.map((a, idx) => {
             const isLast = idx === activities.length - 1;
             const meta = STATUS_BY_CODE.get(a.status);
-            const canMove =
-              canEditAssignment || (userRole === "PIC" && a.pic_id === currentUserId);
+            const canMove = canEditAssignment || (userRole === "PIC" && a.pic_id === currentUserId);
             const nextStatuses = TRANSITIONS[a.status].filter(
               (to) => canTransition("activity", a.status, to, "USER").ok,
             );
@@ -197,7 +201,10 @@ export default function ActivityTimeline({
             return (
               <li key={a.id} className="relative flex items-start gap-2.5 pb-4 last:pb-0">
                 {!isLast && (
-                  <span aria-hidden className="absolute left-[11px] top-6 bottom-0.5 w-0.5 bg-line" />
+                  <span
+                    aria-hidden
+                    className="absolute left-[11px] top-6 bottom-0.5 w-0.5 bg-line"
+                  />
                 )}
                 <span
                   className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[10px] font-bold"
@@ -211,7 +218,9 @@ export default function ActivityTimeline({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-[13px] font-medium leading-snug text-foreground">{a.detail}</p>
+                    <p className="text-[13px] font-medium leading-snug text-foreground">
+                      {a.detail}
+                    </p>
                     <StatusBadge status={a.status} />
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-faint">
@@ -223,7 +232,8 @@ export default function ActivityTimeline({
                         value=""
                         disabled={pending}
                         onChange={(e) => {
-                          if (e.target.value) void changeActivityStatus(a, e.target.value as StatusCode);
+                          if (e.target.value)
+                            void changeActivityStatus(a, e.target.value as StatusCode);
                         }}
                         className="rounded border border-line bg-surface px-1.5 py-0.5 text-[11px] text-ink-2"
                       >
@@ -265,19 +275,22 @@ export default function ActivityTimeline({
             <li key={h.id} className="rounded-lg border border-line bg-canvas px-3 py-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[11px] font-semibold text-foreground">
-                  {h.entity_type === "ACTIVITY" ? h.entity_code ?? "ACT" : "ASG"}: {h.from_status} → {h.to_status}
+                  {h.entity_type === "ACTIVITY" ? (h.entity_code ?? "ACT") : "ASG"}: {h.from_status}{" "}
+                  → {h.to_status}
                 </span>
                 <span className="text-[10px] text-faint">
                   {h.created_at.slice(0, 16).replace("T", " ")}
                 </span>
               </div>
               <div className="mt-0.5 text-[11px] text-muted">
-                {h.actor_type === "SYSTEM" ? "SYSTEM (otomatis)" : h.actor?.name ?? "Pengguna"}
+                {h.actor_type === "SYSTEM" ? "SYSTEM (otomatis)" : (h.actor?.name ?? "Pengguna")}
                 {h.note ? ` · ${h.note}` : ""}
               </div>
             </li>
           ))}
-          {history.length === 0 && <li className="py-2 text-muted">Belum ada riwayat perubahan status.</li>}
+          {history.length === 0 && (
+            <li className="py-2 text-muted">Belum ada riwayat perubahan status.</li>
+          )}
         </ul>
       )}
 

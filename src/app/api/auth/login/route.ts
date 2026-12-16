@@ -43,7 +43,8 @@ export async function POST(req: Request) {
       include: { division: { select: { id: true, name: true } } },
     });
 
-    const valid = user && user.is_active ? await bcrypt.compare(password, user.password_hash) : false;
+    const valid =
+      user && user.is_active ? await bcrypt.compare(password, user.password_hash) : false;
     if (!valid || !user) {
       recordFailure(email);
       return fail(401, "UNAUTHENTICATED", "E-mail atau kata sandi salah");

@@ -17,7 +17,14 @@ export async function GET(req: Request) {
       is_active: true,
       ...(divisionId ? { division_id: Number(divisionId) } : {}),
     },
-    select: { id: true, name: true, email: true, role: true, division_id: true, division: { select: { name: true } } },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      division_id: true,
+      division: { select: { name: true } },
+    },
     orderBy: { name: "asc" },
   });
   return ok(rows);

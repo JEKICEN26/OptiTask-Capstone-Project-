@@ -5,7 +5,11 @@ import { formatActivityCode } from "@/lib/codes";
 import { getCurrentUser } from "@/lib/session";
 import { canWriteAssignment, readScope } from "@/lib/scope";
 import { activityCreateSchema } from "@/lib/validators";
-import { parsePositiveInt, recordStatusHistory, syncAssignmentFromActivities } from "@/lib/workflow";
+import {
+  parsePositiveInt,
+  recordStatusHistory,
+  syncAssignmentFromActivities,
+} from "@/lib/workflow";
 
 // FR-26: daftar aktivitas aktif berurutan untuk satu penugasan.
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -58,9 +62,14 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const isTeamMember =
       pic_id === assignment.pic_id || assignment.members.some((m) => m.user_id === pic_id);
     if (!isTeamMember) {
-      return fail(422, "VALIDATION_ERROR", "PIC aktivitas harus merupakan PIC utama atau anggota penugasan ini", {
-        pic_id: "Tambahkan pengguna sebagai anggota penugasan terlebih dahulu",
-      });
+      return fail(
+        422,
+        "VALIDATION_ERROR",
+        "PIC aktivitas harus merupakan PIC utama atau anggota penugasan ini",
+        {
+          pic_id: "Tambahkan pengguna sebagai anggota penugasan terlebih dahulu",
+        },
+      );
     }
 
     const pic = await prisma.user.findUnique({ where: { id: pic_id } });

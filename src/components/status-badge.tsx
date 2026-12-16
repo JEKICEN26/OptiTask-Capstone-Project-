@@ -10,8 +10,14 @@ export function StatusBadge({ status }: { status: StatusCode }) {
       className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] text-ink-2"
       style={{ backgroundColor: meta.tint, borderColor: meta.color }}
     >
-      <span aria-hidden className="h-[7px] w-[7px] rounded-full" style={{ backgroundColor: meta.color }} />
-      <span className="font-mono text-[10px] font-bold" style={{ color: meta.color }}>{meta.code}</span>
+      <span
+        aria-hidden
+        className="h-[7px] w-[7px] rounded-full"
+        style={{ backgroundColor: meta.color }}
+      />
+      <span className="font-mono text-[10px] font-bold" style={{ color: meta.color }}>
+        {meta.code}
+      </span>
       <span>{meta.short}</span>
     </span>
   );

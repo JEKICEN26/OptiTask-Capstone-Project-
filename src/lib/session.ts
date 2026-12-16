@@ -6,7 +6,8 @@ export const SESSION_COOKIE = "session";
 const SESSION_TTL = "7d";
 
 function getSecretKey(): Uint8Array {
-  const secret = process.env.AUTH_SECRET ?? process.env.DATABASE_URL ?? "optitask-dev-secret-change-me";
+  const secret =
+    process.env.AUTH_SECRET ?? process.env.DATABASE_URL ?? "optitask-dev-secret-change-me";
   return new TextEncoder().encode(secret);
 }
 

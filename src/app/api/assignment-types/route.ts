@@ -16,7 +16,8 @@ export async function GET() {
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return errors.unauthenticated();
-  if (user.role !== "ADMIN") return errors.forbidden("Hanya Admin yang dapat menambah jenis penugasan");
+  if (user.role !== "ADMIN")
+    return errors.forbidden("Hanya Admin yang dapat menambah jenis penugasan");
 
   const parsed = assignmentTypeSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return errors.validation(parsed.error);

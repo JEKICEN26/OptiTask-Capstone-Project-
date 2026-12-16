@@ -1,0 +1,21 @@
+# Dependensi & hasil build
+node_modules/
+.next/
+out/
+build/
+coverage/
+
+# Berkas terkunci & biner
+package-lock.json
+*.docx
+*.pdf
+*.png
+*.figcraft
+
+# Dokumentasi ditulis tangan (prosa, bukan kode): pembungkusan baris diatur
+# penulis, bukan Prettier, supaya diff dokumen tetap berisi perubahan isi.
+*.md
+docs/
+
+# Aset publik
+public/

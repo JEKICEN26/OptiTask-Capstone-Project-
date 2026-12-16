@@ -30,7 +30,11 @@ function toUrl(sp: SearchParams) {
   return new URL("http://local/assignments?" + params.toString());
 }
 
-export default async function AssignmentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default async function AssignmentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   await connection();
   const sp = await searchParams;
   const user = await getCurrentUser();
@@ -42,9 +46,21 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
 
   const [{ data: rows, meta }, divisions, types, users, selected] = await Promise.all([
     listAssignments(user, query),
-    prisma.division.findMany({ where: { is_active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    prisma.assignmentType.findMany({ where: { is_active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    prisma.user.findMany({ where: { is_active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.division.findMany({
+      where: { is_active: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
+    prisma.assignmentType.findMany({
+      where: { is_active: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
+    prisma.user.findMany({
+      where: { is_active: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
     sp.selected
       ? prisma.assignment.findFirst({
           where: { AND: [{ id: Number(sp.selected) }, readScope(user)] },
@@ -53,7 +69,11 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
             type: true,
             pic: { select: { name: true } },
             members: { include: { user: { select: { name: true } } } },
-            activities: { where: { is_active: true }, orderBy: { sequence_number: "asc" }, include: { pic: { select: { name: true } } } },
+            activities: {
+              where: { is_active: true },
+              orderBy: { sequence_number: "asc" },
+              include: { pic: { select: { name: true } } },
+            },
           },
         })
       : Promise.resolve(null),
@@ -67,7 +87,12 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
           OR: [
             { entity_type: "ASSIGNMENT", entity_id: selected.id },
             ...(selectedActivities.length
-              ? [{ entity_type: "ACTIVITY" as const, entity_id: { in: selectedActivities.map((a) => a.id) } }]
+              ? [
+                  {
+                    entity_type: "ACTIVITY" as const,
+                    entity_id: { in: selectedActivities.map((a) => a.id) },
+                  },
+                ]
               : []),
           ],
         },
@@ -116,7 +141,8 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
         <div>
           <h1 className="text-[23px] font-bold tracking-tight text-foreground">Penugasan</h1>
           <p className="mt-0.5 text-[13px] text-muted">
-            {meta.total} penugasan · masuk sebagai <span className="font-medium text-ink-2">{user.name}</span> ({user.role})
+            {meta.total} penugasan · masuk sebagai{" "}
+            <span className="font-medium text-ink-2">{user.name}</span> ({user.role})
           </p>
         </div>
         {user.role !== "PIC" && (
@@ -129,10 +155,16 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
         )}
       </div>
 
-      <form method="get" className="mt-4 space-y-2.5 rounded-[10px] border border-line bg-surface p-3">
+      <form
+        method="get"
+        className="mt-4 space-y-2.5 rounded-[10px] border border-line bg-surface p-3"
+      >
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+            <Icon
+              name="search"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint"
+            />
             <input
               name="q"
               defaultValue={typeof sp.q === "string" ? sp.q : ""}
@@ -164,7 +196,9 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
           >
             <option value="">Semua divisi</option>
             {divisions.map((d) => (
-              <option key={d.id} value={d.id}>{d.name}</option>
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
             ))}
           </select>
           <select
@@ -174,7 +208,9 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
           >
             <option value="">Semua jenis penugasan</option>
             {types.map((t) => (
-              <option key={t.id} value={t.id}>{t.name}</option>
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
             ))}
           </select>
           <select
@@ -184,7 +220,9 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
           >
             <option value="">Semua PIC</option>
             {users.map((u) => (
-              <option key={u.id} value={u.id}>{u.name}</option>
+              <option key={u.id} value={u.id}>
+                {u.name}
+              </option>
             ))}
           </select>
           <select
@@ -194,7 +232,9 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
           >
             <option value="">Semua status</option>
             {STATUSES.map((s) => (
-              <option key={s.code} value={s.code}>{s.code} — {s.short}</option>
+              <option key={s.code} value={s.code}>
+                {s.code} — {s.short}
+              </option>
             ))}
           </select>
         </div>
@@ -204,7 +244,10 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
             <span className="rounded-full bg-red-50 px-2.5 py-0.5 font-semibold text-status-can">
               Filter aktif: Terlambat
             </span>
-            <Link href={link({ overdue: undefined })} className="text-muted hover:text-foreground hover:underline">
+            <Link
+              href={link({ overdue: undefined })}
+              className="text-muted hover:text-foreground hover:underline"
+            >
               Hapus filter terlambat
             </Link>
           </div>
@@ -230,14 +273,23 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
                 {rows.map((r) => {
                   const isSelected = Number(sp.selected) === r.id;
                   return (
-                    <tr key={r.id} className={isSelected ? "bg-brand-tint" : "transition-colors hover:bg-hover"}>
+                    <tr
+                      key={r.id}
+                      className={isSelected ? "bg-brand-tint" : "transition-colors hover:bg-hover"}
+                    >
                       <td className="px-3 py-2.5 align-top whitespace-nowrap font-mono text-[11px] font-medium text-ink-2">
-                        <Link href={link({ selected: String(r.id) })} className="text-brand hover:underline">
+                        <Link
+                          href={link({ selected: String(r.id) })}
+                          className="text-brand hover:underline"
+                        >
                           {r.assignment_code}
                         </Link>
                       </td>
                       <td className="px-3 py-2.5 align-top">
-                        <Link href={link({ selected: String(r.id) })} className="font-medium text-foreground hover:text-brand hover:underline">
+                        <Link
+                          href={link({ selected: String(r.id) })}
+                          className="font-medium text-foreground hover:text-brand hover:underline"
+                        >
                           {r.title}
                         </Link>
                         <div className="mt-0.5 text-[11px] text-faint">
@@ -246,22 +298,32 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
                       </td>
                       <td className="px-3 py-2.5 align-top text-ink-2">{r.division.name}</td>
                       <td className="px-3 py-2.5 align-top text-ink-2">{r.pic.name}</td>
-                      <td className="px-3 py-2.5 align-top"><StatusBadge status={r.status} /></td>
+                      <td className="px-3 py-2.5 align-top">
+                        <StatusBadge status={r.status} />
+                      </td>
                       <td className="px-3 py-2.5 align-top whitespace-nowrap text-ink-2">
                         {r.deadline.toISOString().slice(0, 10)}
                         {r.is_overdue && (
-                          <span className="ml-1.5 text-[10px] font-bold uppercase text-status-can">terlambat</span>
+                          <span className="ml-1.5 text-[10px] font-bold uppercase text-status-can">
+                            terlambat
+                          </span>
                         )}
                       </td>
                       <td className="px-3 py-2.5 align-top text-right">
                         <div className="ml-auto flex w-14 flex-col items-end gap-1">
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-hover">
                             <div
-                              className={r.progress === 100 ? "h-full rounded-full bg-status-don" : "h-full rounded-full bg-brand"}
+                              className={
+                                r.progress === 100
+                                  ? "h-full rounded-full bg-status-don"
+                                  : "h-full rounded-full bg-brand"
+                              }
                               style={{ width: `${r.progress}%` }}
                             />
                           </div>
-                          <span className="text-[11px] font-medium tabular-nums text-muted">{r.progress}%</span>
+                          <span className="text-[11px] font-medium tabular-nums text-muted">
+                            {r.progress}%
+                          </span>
                         </div>
                       </td>
                     </tr>
@@ -279,15 +341,23 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
           </div>
 
           <div className="flex items-center justify-between border-t border-line px-3 py-2.5 text-xs text-muted">
-            <span>Halaman {meta.page} dari {totalPages}</span>
+            <span>
+              Halaman {meta.page} dari {totalPages}
+            </span>
             <div className="flex gap-2">
               {meta.page > 1 && (
-                <Link href={link({ page: String(meta.page - 1) })} className="rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-ink-2 hover:bg-hover">
+                <Link
+                  href={link({ page: String(meta.page - 1) })}
+                  className="rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-ink-2 hover:bg-hover"
+                >
                   Sebelumnya
                 </Link>
               )}
               {meta.page < totalPages && (
-                <Link href={link({ page: String(meta.page + 1) })} className="rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-ink-2 hover:bg-hover">
+                <Link
+                  href={link({ page: String(meta.page + 1) })}
+                  className="rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-ink-2 hover:bg-hover"
+                >
                   Berikutnya
                 </Link>
               )}
@@ -306,8 +376,12 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
           ) : (
             <div className="space-y-4">
               <div>
-                <div className="font-mono text-[11px] font-medium text-muted">{selected.assignment_code}</div>
-                <h2 className="mt-0.5 text-base font-bold leading-snug text-foreground">{selected.title}</h2>
+                <div className="font-mono text-[11px] font-medium text-muted">
+                  {selected.assignment_code}
+                </div>
+                <h2 className="mt-0.5 text-base font-bold leading-snug text-foreground">
+                  {selected.title}
+                </h2>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <StatusBadge status={selected.status} />
                   {isOverdue(selected.deadline, selected.status) && (
@@ -320,30 +394,46 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
 
               <dl className="grid grid-cols-2 gap-x-3.5 gap-y-2.5 border-y border-line py-3 text-[13px]">
                 <div>
-                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">Divisi</dt>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                    Divisi
+                  </dt>
                   <dd className="mt-0.5 text-foreground">{selected.division.name}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">Jenis Penugasan</dt>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                    Jenis Penugasan
+                  </dt>
                   <dd className="mt-0.5 text-foreground">{selected.type.name}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">PIC utama</dt>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                    PIC utama
+                  </dt>
                   <dd className="mt-0.5 text-foreground">{selected.pic.name}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">Tenggat</dt>
-                  <dd className="mt-0.5 text-foreground">{selected.deadline.toISOString().slice(0, 10)}</dd>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                    Tenggat
+                  </dt>
+                  <dd className="mt-0.5 text-foreground">
+                    {selected.deadline.toISOString().slice(0, 10)}
+                  </dd>
                 </div>
                 <div className="col-span-2">
-                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">Anggota</dt>
+                  <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                    Anggota
+                  </dt>
                   <dd className="mt-0.5 text-foreground">
-                    {selected.members.length ? selected.members.map((m) => m.user.name).join(", ") : "—"}
+                    {selected.members.length
+                      ? selected.members.map((m) => m.user.name).join(", ")
+                      : "—"}
                   </dd>
                 </div>
                 {selected.document_url && (
                   <div className="col-span-2">
-                    <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">Dokumen</dt>
+                    <dt className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                      Dokumen
+                    </dt>
                     <dd className="mt-0.5 truncate">
                       <a
                         href={selected.document_url}
@@ -395,7 +485,10 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
                     deadline: selected.deadline.toISOString().slice(0, 10),
                     notes: selected.notes,
                     document_url: selected.document_url,
-                    members: selected.members.map((m) => ({ user_id: m.user_id, user: { id: m.user_id, name: m.user.name } })),
+                    members: selected.members.map((m) => ({
+                      user_id: m.user_id,
+                      user: { id: m.user_id, name: m.user.name },
+                    })),
                   }}
                   divisions={divisions}
                   types={types}

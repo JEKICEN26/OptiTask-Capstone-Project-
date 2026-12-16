@@ -9,7 +9,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   try {
     const user = await getCurrentUser();
     if (!user) return errors.unauthenticated();
-    if (user.role !== "ADMIN") return errors.forbidden("Hanya Admin yang dapat membuka kembali penugasan DON");
+    if (user.role !== "ADMIN")
+      return errors.forbidden("Hanya Admin yang dapat membuka kembali penugasan DON");
 
     const id = parsePositiveInt((await ctx.params).id);
     if (!id) return errors.notFound("Penugasan");

@@ -58,7 +58,12 @@ export async function syncAssignmentFromActivities(
 
   const allDone = activeActivities.every((a) => a.status === "DON");
 
-  if (allDone && assignment.status !== "VRF" && assignment.status !== "DON" && assignment.status !== "CAN") {
+  if (
+    allDone &&
+    assignment.status !== "VRF" &&
+    assignment.status !== "DON" &&
+    assignment.status !== "CAN"
+  ) {
     await tx.assignment.update({
       where: { id: assignmentId },
       data: { status: "VRF" },

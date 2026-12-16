@@ -33,16 +33,24 @@ export async function POST(req: Request) {
     prisma.user.findUnique({ where: { id: input.pic_id } }),
     prisma.assignmentType.findUnique({ where: { id: input.type_id } }),
     input.member_ids.length
-      ? prisma.user.findMany({ where: { id: { in: input.member_ids } }, select: { id: true, is_active: true } })
+      ? prisma.user.findMany({
+          where: { id: { in: input.member_ids } },
+          select: { id: true, is_active: true },
+        })
       : Promise.resolve([]),
   ]);
 
   if (!division || !division.is_active)
-    return fail(400, "VALIDATION_ERROR", "Data tidak valid", { division_id: "Divisi tidak ditemukan atau nonaktif" });
+    return fail(400, "VALIDATION_ERROR", "Data tidak valid", {
+      division_id: "Divisi tidak ditemukan atau nonaktif",
+    });
   if (!type || !type.is_active)
-    return fail(400, "VALIDATION_ERROR", "Data tidak valid", { type_id: "Jenis penugasan tidak ditemukan atau nonaktif" });
+    return fail(400, "VALIDATION_ERROR", "Data tidak valid", {
+      type_id: "Jenis penugasan tidak ditemukan atau nonaktif",
+    });
   if (!pic || !pic.is_active) return errors.picInactive();
-  if (user.role === "MANAGER" && pic.division_id !== user.division_id) return errors.picOutOfDivision();
+  if (user.role === "MANAGER" && pic.division_id !== user.division_id)
+    return errors.picOutOfDivision();
   if (members.some((m) => !m.is_active)) return errors.picInactive();
 
   try {

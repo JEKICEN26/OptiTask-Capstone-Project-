@@ -18,7 +18,12 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
       where: { id },
       include: {
         assignment: {
-          select: { division_id: true, is_active: true, pic_id: true, members: { select: { user_id: true } } },
+          select: {
+            division_id: true,
+            is_active: true,
+            pic_id: true,
+            members: { select: { user_id: true } },
+          },
         },
       },
     });
@@ -34,7 +39,11 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const parsed = activityUpdateSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return errors.validation(parsed.error);
 
-    if (!isManagerOrAdmin && parsed.data.pic_id !== undefined && parsed.data.pic_id !== existing.pic_id) {
+    if (
+      !isManagerOrAdmin &&
+      parsed.data.pic_id !== undefined &&
+      parsed.data.pic_id !== existing.pic_id
+    ) {
       return errors.forbidden("PIC tidak dapat mengalihkan penanggung jawab aktivitas");
     }
 
@@ -43,9 +52,14 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
         parsed.data.pic_id === existing.assignment.pic_id ||
         existing.assignment.members.some((m) => m.user_id === parsed.data.pic_id);
       if (!isTeamMember) {
-        return fail(422, "VALIDATION_ERROR", "PIC aktivitas harus merupakan PIC utama atau anggota penugasan ini", {
-          pic_id: "Tambahkan pengguna sebagai anggota penugasan terlebih dahulu",
-        });
+        return fail(
+          422,
+          "VALIDATION_ERROR",
+          "PIC aktivitas harus merupakan PIC utama atau anggota penugasan ini",
+          {
+            pic_id: "Tambahkan pengguna sebagai anggota penugasan terlebih dahulu",
+          },
+        );
       }
       const pic = await prisma.user.findUnique({ where: { id: parsed.data.pic_id } });
       if (!pic || !pic.is_active) return errors.picInactive();

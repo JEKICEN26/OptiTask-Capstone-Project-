@@ -41,7 +41,10 @@ const DIVISIONS = [
 const TYPES = [
   { name: "Proyek", description: "Pekerjaan berjangka dengan lingkup dan tenggat jelas" },
   { name: "Operasional", description: "Pekerjaan rutin pemeliharaan dan dukungan layanan" },
-  { name: "Permintaan Layanan", description: "Permintaan dari unit lain yang perlu ditindaklanjuti" },
+  {
+    name: "Permintaan Layanan",
+    description: "Permintaan dari unit lain yang perlu ditindaklanjuti",
+  },
 ];
 
 const USERS: { name: string; role: UserRole; div: number }[] = [
@@ -105,7 +108,8 @@ async function main() {
         },
       }),
     );
-    if (i === 0) console.log(`  contoh akun: ${u.name.split(" ")[0].toLowerCase()}@example.com / password123`);
+    if (i === 0)
+      console.log(`  contoh akun: ${u.name.split(" ")[0].toLowerCase()}@example.com / password123`);
   }
 
   const managers = users.filter((u) => u.role === "MANAGER");
@@ -113,11 +117,36 @@ async function main() {
 
   console.log("Membuat 40 penugasan + aktivitas...");
   const statusPlan: StatusCode[] = [
-    "NST", "NST", "INT", "INT", "PLN", "PLN", "WTG",
-    "IPR", "IPR", "IPR", "IPR", "IPR", "IPR", "IPR", "IPR",
-    "HLD", "HLD", "VRF", "VRF", "VRF",
-    "DON", "DON", "DON", "DON", "DON", "DON", "DON",
-    "CAN", "CAN", "CAN",
+    "NST",
+    "NST",
+    "INT",
+    "INT",
+    "PLN",
+    "PLN",
+    "WTG",
+    "IPR",
+    "IPR",
+    "IPR",
+    "IPR",
+    "IPR",
+    "IPR",
+    "IPR",
+    "IPR",
+    "HLD",
+    "HLD",
+    "VRF",
+    "VRF",
+    "VRF",
+    "DON",
+    "DON",
+    "DON",
+    "DON",
+    "DON",
+    "DON",
+    "DON",
+    "CAN",
+    "CAN",
+    "CAN",
   ];
 
   for (let i = 0; i < 40; i++) {
@@ -140,7 +169,8 @@ async function main() {
         status,
         deadline,
         notes: i % 4 === 0 ? "Catatan koordinasi dengan unit terkait." : null,
-        document_url: status === "DON" && i % 2 === 0 ? "https://example.com/berita-acara/dummy.pdf" : null,
+        document_url:
+          status === "DON" && i % 2 === 0 ? "https://example.com/berita-acara/dummy.pdf" : null,
         verified_by: status === "DON" ? manager.id : null,
         verified_at: status === "DON" ? daysFromNow(-2) : null,
         created_by: manager.id,
@@ -164,12 +194,19 @@ async function main() {
 
     // Riwayat status: dari NST menuju status saat ini.
     const path: StatusCode[] =
-      status === "CAN" ? ["NST", "INT", "CAN"]
-      : status === "DON" || status === "VRF" ? ["NST", "INT", "PLN", "IPR", status]
-      : status === "IPR" || status === "WTG" || status === "HLD" ? (["NST", "INT", "PLN", "IPR", status] as StatusCode[]).filter((s, idx, a) => idx === 0 || s !== a[idx - 1])
-      : status === "PLN" ? ["NST", "INT", "PLN"]
-      : status === "INT" ? ["NST", "INT"]
-      : ["NST"];
+      status === "CAN"
+        ? ["NST", "INT", "CAN"]
+        : status === "DON" || status === "VRF"
+          ? ["NST", "INT", "PLN", "IPR", status]
+          : status === "IPR" || status === "WTG" || status === "HLD"
+            ? (["NST", "INT", "PLN", "IPR", status] as StatusCode[]).filter(
+                (s, idx, a) => idx === 0 || s !== a[idx - 1],
+              )
+            : status === "PLN"
+              ? ["NST", "INT", "PLN"]
+              : status === "INT"
+                ? ["NST", "INT"]
+                : ["NST"];
 
     for (let k = 1; k < path.length; k++) {
       await prisma.statusHistory.create({
@@ -200,7 +237,7 @@ async function main() {
         data: {
           assignment_id: assignment.id,
           division_id: division.id,
-          pic_id: (s % 2 === 0 ? pic : divisionPics[0] ?? pic).id,
+          pic_id: (s % 2 === 0 ? pic : (divisionPics[0] ?? pic)).id,
           sequence_number: s,
           detail: `Langkah ${s}: ${pick([
             "koordinasi dengan unit terkait",

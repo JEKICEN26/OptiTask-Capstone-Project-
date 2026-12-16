@@ -163,13 +163,23 @@ export default function AssignmentDetailActions({
               {mode === "verify" && (
                 <div className="space-y-2">
                   {[
-                    { code: "DON" as StatusCode, title: "Sahkan & Tutup (DON)", desc: "Menyetujui penyelesaian seluruh aktivitas." },
-                    { code: "IPR" as StatusCode, title: "Kembalikan ke In Progress (IPR)", desc: "Revisi diperlukan sebelum disahkan." },
+                    {
+                      code: "DON" as StatusCode,
+                      title: "Sahkan & Tutup (DON)",
+                      desc: "Menyetujui penyelesaian seluruh aktivitas.",
+                    },
+                    {
+                      code: "IPR" as StatusCode,
+                      title: "Kembalikan ke In Progress (IPR)",
+                      desc: "Revisi diperlukan sebelum disahkan.",
+                    },
                   ].map((opt) => (
                     <label
                       key={opt.code}
                       className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 ${
-                        target === opt.code ? "border-brand bg-brand-tint" : "border-line bg-surface"
+                        target === opt.code
+                          ? "border-brand bg-brand-tint"
+                          : "border-line bg-surface"
                       }`}
                     >
                       <input
@@ -207,7 +217,9 @@ export default function AssignmentDetailActions({
 
               {mode === "verify" && target === "DON" && (
                 <label className="block">
-                  <span className="text-[11px] font-semibold text-foreground">Tautan Dokumen / Berita Acara (opsional)</span>
+                  <span className="text-[11px] font-semibold text-foreground">
+                    Tautan Dokumen / Berita Acara (opsional)
+                  </span>
                   <input
                     type="url"
                     value={docUrl}
@@ -220,13 +232,19 @@ export default function AssignmentDetailActions({
 
               <label className="block">
                 <span className="text-[11px] font-semibold text-foreground">
-                  Catatan {mode === "reopen" || (target && NOTE_REQUIRED.includes(target as StatusCode)) ? "*" : "(opsional)"}
+                  Catatan{" "}
+                  {mode === "reopen" || (target && NOTE_REQUIRED.includes(target as StatusCode))
+                    ? "*"
+                    : "(opsional)"}
                 </span>
                 <textarea
                   rows={3}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  required={mode === "reopen" || Boolean(target && NOTE_REQUIRED.includes(target as StatusCode))}
+                  required={
+                    mode === "reopen" ||
+                    Boolean(target && NOTE_REQUIRED.includes(target as StatusCode))
+                  }
                   placeholder="Tuliskan catatan atau alasan perubahan status..."
                   className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-foreground focus:outline-2 focus:outline-brand"
                 />

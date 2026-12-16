@@ -6,7 +6,12 @@ export function ok(data: unknown, meta?: unknown, status = 200) {
   return NextResponse.json(meta ? { data, meta } : { data }, { status });
 }
 
-export function fail(status: number, code: string, message: string, fields?: Record<string, string>) {
+export function fail(
+  status: number,
+  code: string,
+  message: string,
+  fields?: Record<string, string>,
+) {
   return NextResponse.json(
     { error: { code, message, fields, request_id: crypto.randomUUID() } },
     { status },
@@ -37,7 +42,11 @@ export const errors = {
   predecessorIncomplete: (msg = "Langkah sebelumnya belum selesai") =>
     fail(422, "PREDECESSOR_INCOMPLETE", msg),
   verificationRequired: () =>
-    fail(422, "VERIFICATION_REQUIRED", "Pengesahan hanya berlaku untuk penugasan berstatus Menunggu Verifikasi (VRF)"),
+    fail(
+      422,
+      "VERIFICATION_REQUIRED",
+      "Pengesahan hanya berlaku untuk penugasan berstatus Menunggu Verifikasi (VRF)",
+    ),
   sequenceConflict: () =>
     fail(409, "SEQUENCE_CONFLICT", "Nomor urut langkah bentrok, silakan coba lagi"),
   picInactive: () => fail(422, "PIC_INACTIVE", "PIC atau anggota tidak aktif"),

@@ -125,14 +125,27 @@ export default function AssignmentEditDialog({
             <form action={saveMetadata} className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <label className="sm:col-span-2">
                 <span className="text-[11px] font-semibold text-foreground">Judul</span>
-                <input name="title" defaultValue={assignment.title} required minLength={5} maxLength={150} className={inputClass} />
+                <input
+                  name="title"
+                  defaultValue={assignment.title}
+                  required
+                  minLength={5}
+                  maxLength={150}
+                  className={inputClass}
+                />
               </label>
 
               <label>
                 <span className="text-[11px] font-semibold text-foreground">Divisi</span>
-                <select name="division_id" defaultValue={assignment.division_id} className={inputClass}>
+                <select
+                  name="division_id"
+                  defaultValue={assignment.division_id}
+                  className={inputClass}
+                >
                   {divisions.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -141,7 +154,9 @@ export default function AssignmentEditDialog({
                 <span className="text-[11px] font-semibold text-foreground">Jenis Penugasan</span>
                 <select name="type_id" defaultValue={assignment.type_id} className={inputClass}>
                   {types.map((t) => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -150,27 +165,51 @@ export default function AssignmentEditDialog({
                 <span className="text-[11px] font-semibold text-foreground">PIC Utama</span>
                 <select name="pic_id" defaultValue={assignment.pic_id} className={inputClass}>
                   {users.map((u) => (
-                    <option key={u.id} value={u.id}>{u.name}</option>
+                    <option key={u.id} value={u.id}>
+                      {u.name}
+                    </option>
                   ))}
                 </select>
               </label>
 
               <label>
                 <span className="text-[11px] font-semibold text-foreground">Tenggat</span>
-                <input type="date" name="deadline" defaultValue={assignment.deadline} required className={inputClass} />
+                <input
+                  type="date"
+                  name="deadline"
+                  defaultValue={assignment.deadline}
+                  required
+                  className={inputClass}
+                />
               </label>
 
               <label className="sm:col-span-2">
-                <span className="text-[11px] font-semibold text-foreground">Tautan Dokumen (opsional)</span>
-                <input type="url" name="document_url" defaultValue={assignment.document_url ?? ""} placeholder="https://..." className={inputClass} />
+                <span className="text-[11px] font-semibold text-foreground">
+                  Tautan Dokumen (opsional)
+                </span>
+                <input
+                  type="url"
+                  name="document_url"
+                  defaultValue={assignment.document_url ?? ""}
+                  placeholder="https://..."
+                  className={inputClass}
+                />
               </label>
 
               <label className="sm:col-span-2">
                 <span className="text-[11px] font-semibold text-foreground">Catatan</span>
-                <textarea name="notes" rows={2} maxLength={1000} defaultValue={assignment.notes ?? ""} className={inputClass} />
+                <textarea
+                  name="notes"
+                  rows={2}
+                  maxLength={1000}
+                  defaultValue={assignment.notes ?? ""}
+                  className={inputClass}
+                />
               </label>
 
-              {error && <p className="sm:col-span-2 text-xs font-medium text-status-can">{error}</p>}
+              {error && (
+                <p className="sm:col-span-2 text-xs font-medium text-status-can">{error}</p>
+              )}
 
               <div className="sm:col-span-2 flex justify-end gap-2">
                 <button
@@ -225,7 +264,9 @@ export default function AssignmentEditDialog({
                   >
                     <option value={0}>Pilih anggota untuk ditambahkan...</option>
                     {candidateMembers.map((u) => (
-                      <option key={u.id} value={u.id}>{u.name}</option>
+                      <option key={u.id} value={u.id}>
+                        {u.name}
+                      </option>
                     ))}
                   </select>
                   <button
