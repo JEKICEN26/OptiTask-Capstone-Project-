@@ -16,6 +16,8 @@ Status validasi: `npx prisma validate` → **valid** (Prisma 6.19.3, 8 Des 2026)
 | `activities` | transaksi | Langkah berurutan di dalam penugasan |
 | `assignment_members` | transaksi | Anggota tambahan (BR-52) |
 | `status_history` | jejak | Riwayat perubahan status (BR-15) |
+| `sessions` | keamanan | Sesi login aktif/dicabut (NFR-08) |
+| `captcha_challenges` | keamanan | Tantangan captcha sekali pakai (NFR-34) |
 
 Enum: `StatusCode` (9 nilai), `UserRole` (3), `InactiveReason` (2), `EntityType` (2), `ActorType` (2).
 
@@ -34,6 +36,7 @@ erDiagram
     USERS ||--o{ ASSIGNMENTS : "verifikator"
     USERS ||--o{ ACTIVITIES : "PIC langkah"
     USERS ||--o{ ASSIGNMENT_MEMBERS : "anggota"
+    USERS ||--o{ SESSIONS : "login"
 
     ASSIGNMENT_TYPES ||--o{ ASSIGNMENTS : "mengklasifikasi"
 
@@ -113,6 +116,20 @@ erDiagram
         int actor_id FK
         varchar note
         datetime created_at
+    }
+    SESSIONS {
+        varchar id PK
+        int user_id FK
+        datetime created_at
+        datetime last_seen_at
+        datetime expires_at
+        datetime revoked_at
+    }
+    CAPTCHA_CHALLENGES {
+        varchar id PK
+        varchar answer_hash
+        datetime expires_at
+        datetime used_at
     }
 ```
 
@@ -216,6 +233,30 @@ Unik `(assignment_id, user_id)`. PIC utama tidak boleh didaftarkan di sini (BR-5
 | `actor_id` | INT | ya | — | FK → `users.id`, SET NULL. NULL bila SYSTEM |
 | `note` | VARCHAR(500) | ya | — | Alasan, wajib untuk `WTG`, `HLD`, `CAN`, reopen |
 | `created_at` | DATETIME | tidak | now() | |
+
+### 3.8 `sessions`
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | `cuid` (PK) | Dipakai sebagai klaim `jti` pada JWT |
+| `user_id` | `Int` (FK → `users.id`, cascade) | Pemilik sesi |
+| `created_at` | `DateTime` | Waktu login |
+| `last_seen_at` | `DateTime` | Diperbarui paling sering sekali per menit |
+| `expires_at` | `DateTime` | Batas absolut 24 jam sejak login (NFR-08) |
+| `revoked_at` | `DateTime?` | Terisi saat logout; token langsung ditolak |
+
+Index: `(user_id)`, `(expires_at)` untuk pembersihan berkala.
+
+### 3.9 `captcha_challenges`
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | `cuid` (PK) | Dikirim ke klien bersama gambar |
+| `answer_hash` | `VarChar(64)` | SHA-256 dari `id:jawaban:pepper`; jawaban asli tidak disimpan |
+| `expires_at` | `DateTime` | Berlaku 5 menit |
+| `used_at` | `DateTime?` | Diisi pada percobaan pertama, benar maupun salah |
+
+Index: `(expires_at)` untuk pembersihan tantangan kedaluwarsa.
 
 ## 4. Rencana Index
 

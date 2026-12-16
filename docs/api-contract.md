@@ -40,6 +40,7 @@ Rujukan: [`frs.md`](frs.md) · [`business-rules.md`](business-rules.md) · [`erd
 | HTTP | `code` | Kapan |
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | Skema Zod gagal |
+| 400 | `CAPTCHA_INVALID` | Jawaban captcha salah, sudah dipakai, atau kedaluwarsa (NFR-34) |
 | 401 | `UNAUTHENTICATED` | Tidak ada / sesi kedaluwarsa |
 | 403 | `FORBIDDEN` | Peran tidak berwenang |
 | 403 | `NOT_OWNER` | PIC mengubah data milik orang lain (BR-46) |
@@ -62,14 +63,17 @@ Autentikasi memakai **`bcryptjs`** (verifikasi kata sandi) dan **`jose`** (JWT H
 
 1. **Sesuai kontrak endpoint eksplisit:** Aplikasi mendefinisikan `POST /api/auth/login`, `POST /api/auth/logout`, dan `GET /api/auth/me` dengan envelope `{ data } / { error }`, sedangkan Auth.js memaksakan pola `/api/auth/[...nextauth]` beserta alur callback/adapter yang tidak dibutuhkan.
 2. **Tanpa OAuth/SSO di v1:** Sesuai `docs/feature-matrix.md` (§2.6), SSO/SAML di-drop untuk v1; hanya login email + kata sandi yang digunakan.
-3. **Standar & portabel:** `jose` mengikuti spesifikasi JWT standar (`alg: HS256`, klaim `sub`, `iat`, `exp`) dan berjalan di Node.js maupun Edge runtime Next.js tanpa ketergantungan tabel sesi di database.
-4. **Tetap tervalidasi aktif:** Setiap pembacaan sesi di `src/lib/session.ts` tetap memeriksa `is_active = true` di tabel `users`, sehingga pengguna yang dinonaktifkan Admin langsung kehilangan akses.
+3. **Standar & portabel:** `jose` mengikuti spesifikasi JWT standar (`alg: HS256`, klaim `sub`, `jti`, `iat`, `exp`) dan berjalan di Node.js maupun Edge runtime Next.js. Klaim `jti` menunjuk baris `sessions`, sehingga token dapat dicabut saat logout dan dibatasi 24 jam absolut (NFR-08).
+4. **Tetap tervalidasi aktif:** Setiap pembacaan sesi di `src/lib/session.ts` memeriksa baris `sessions` (belum dicabut, belum lewat `expires_at`) dan `is_active = true` di tabel `users`, sehingga pengguna yang dinonaktifkan Admin langsung kehilangan akses.
+5. **Captcha (NFR-34):** `GET /api/auth/captcha` menerbitkan tantangan aritmetika berumur 5 menit; jawabannya disimpan sebagai hash di `captcha_challenges` dan hangus setelah satu percobaan. `POST /api/auth/login` mewajibkan `captcha_id` + `captcha_answer` sebelum kata sandi dibandingkan.
 
 ## 2. Daftar Endpoint
 
 | Method | Path | Peran | FR |
 |---|---|---|---|
+| GET | `/api/auth/captcha` | publik | FR-01 |
 | POST | `/api/auth/login` | publik | FR-01 |
+| POST | `/api/auth/refresh` | semua | FR-02 |
 | POST | `/api/auth/logout` | semua | FR-02 |
 | GET | `/api/auth/me` | semua | FR-02 |
 | GET | `/api/divisions` | semua | FR-05 |

@@ -33,7 +33,8 @@ Rujukan istilah: [`glossary.md`](glossary.md) · Keputusan fitur: [`feature-matr
 - **Deskripsi:** Pengguna masuk dengan e-mail dan kata sandi, lalu diarahkan ke halaman sesuai perannya.
 - **Kriteria penerimaan:**
   - Kata sandi salah menghasilkan pesan umum ("e-mail atau kata sandi salah"), bukan membedakan mana yang salah.
-  - Setelah 5 percobaan gagal per IP per menit, percobaan berikutnya ditolak (NFR-13).
+  - Setelah 10 percobaan gagal per e-mail dalam 15 menit, percobaan berikutnya ditolak (NFR-13).
+  - Formulir memuat captcha aritmetika yang wajib dijawab; captcha kedaluwarsa 5 menit dan hangus setelah satu percobaan (NFR-34).
   - Kata sandi tersimpan sebagai hash Argon2id/bcrypt; tidak pernah muncul di log.
 
 ### FR-02 — Keluar dan kedaluwarsa sesi

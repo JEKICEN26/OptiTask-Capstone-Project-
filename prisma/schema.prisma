@@ -91,6 +91,7 @@ model User {
   memberships         AssignmentMember[]
   activities_as_pic   Activity[]        @relation("ActivityPic")
   history_entries     StatusHistory[]
+  sessions            Session[]
 
   @@index([division_id, is_active])
   @@index([role])
@@ -222,4 +223,38 @@ model StatusHistory {
 
   @@index([entity_type, entity_id, created_at])
   @@map("status_history")
+}
+
+// ---------------------------------------------------------------- keamanan
+
+/// NFR-08: satu baris per sesi login. `expires_at` adalah batas absolut 24 jam
+/// sejak login; batas idle 8 jam ada di klaim `exp` token dan diperpanjang lewat
+/// POST /api/auth/refresh. Logout mengisi `revoked_at` sehingga token yang masih
+/// berlaku langsung ditolak.
+model Session {
+  id           String    @id @default(cuid())
+  user_id      Int
+  created_at   DateTime  @default(now())
+  last_seen_at DateTime  @default(now())
+  expires_at   DateTime
+  revoked_at   DateTime?
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([expires_at])
+  @@map("sessions")
+}
+
+/// NFR-33: tantangan captcha sekali pakai. Jawaban tidak disimpan apa adanya,
+/// hanya hash; baris ditandai `used_at` setelah diverifikasi.
+model CaptchaChallenge {
+  id          String    @id @default(cuid())
+  answer_hash String    @db.VarChar(64)
+  expires_at  DateTime
+  used_at     DateTime?
+  created_at  DateTime  @default(now())
+
+  @@index([expires_at])
+  @@map("captcha_challenges")
 }

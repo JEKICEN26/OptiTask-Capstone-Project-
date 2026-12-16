@@ -1,26 +1,59 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+
+interface Captcha {
+  id: string;
+  image: string;
+}
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("ayu@example.com");
   const [password, setPassword] = useState("password123");
+  const [captcha, setCaptcha] = useState<Captcha | null>(null);
+  const [captchaAnswer, setCaptchaAnswer] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  const loadCaptcha = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/captcha", { cache: "no-store" });
+      const body = await res.json();
+      if (body?.data?.id) setCaptcha(body.data as Captcha);
+    } catch {
+      setCaptcha(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- ambil tantangan captcha sekali saat halaman dibuka
+    void loadCaptcha();
+  }, [loadCaptcha]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!captcha) {
+      setError("Captcha belum siap, muat ulang.");
+      return;
+    }
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({
+        email,
+        password,
+        captcha_id: captcha.id,
+        captcha_answer: captchaAnswer,
+      }),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => null);
       setError(body?.error?.message ?? "Gagal masuk");
+      setCaptchaAnswer("");
+      await loadCaptcha();
       return;
     }
     startTransition(() => {
@@ -89,6 +122,45 @@ export default function LoginPage() {
                 className="mt-1.5 w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-foreground focus:outline-2 focus:outline-brand"
               />
             </label>
+
+            <div>
+              <span className="text-[11px] font-semibold text-foreground">Verifikasi captcha</span>
+              <div className="mt-1.5 flex items-center gap-2">
+                {captcha ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={captcha.image}
+                    alt="Soal captcha aritmetika, hasilnya diisi di kotak sebelah"
+                    width={180}
+                    height={56}
+                    className="rounded-lg border border-line"
+                  />
+                ) : (
+                  <span className="grid h-14 w-[180px] place-items-center rounded-lg border border-line bg-canvas text-[11px] text-faint">
+                    memuat…
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCaptchaAnswer("");
+                    void loadCaptcha();
+                  }}
+                  className="rounded-lg border border-line px-2.5 py-1.5 text-[11px] font-medium text-ink-2 transition-colors hover:bg-hover"
+                >
+                  Ganti
+                </button>
+              </div>
+              <input
+                inputMode="numeric"
+                pattern="[0-9]*"
+                required
+                value={captchaAnswer}
+                onChange={(e) => setCaptchaAnswer(e.target.value)}
+                placeholder="Hasil hitungan"
+                className="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[13px] text-foreground focus:outline-2 focus:outline-brand"
+              />
+            </div>
 
             {error && (
               <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-status-can">

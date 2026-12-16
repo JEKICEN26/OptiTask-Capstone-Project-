@@ -94,6 +94,10 @@ Kolom **Status** diisi saat eksekusi: `Belum` → `Lulus` / `Gagal` / `Diblokir`
 | **TC-43** | BR-51 | Pengesahan | Positif | Assignment hanya menjadi `DON` lewat pengesahan | Assignment berstatus `VRF` | 1) Login Manager<br>2) Set status `DON` dengan catatan<br>3) Periksa kolom `verified_by`, `verified_at` | Status menjadi `DON`; kedua kolom terisi; percobaan oleh PIC ditolak 403 | Belum |
 | **TC-44** | BR-52, BR-35 | Multi-PIC | Positif | Menambah dan melepas anggota assignment | Assignment dengan PIC utama; 2 pengguna aktif lain | 1) Tambah 2 anggota<br>2) Tambah anggota yang sama dua kali<br>3) Lepas satu anggota | Langkah 1 berhasil; langkah 2 ditolak 409 (unique); langkah 3 berhasil; PIC utama tidak dapat didaftarkan sebagai anggota | Belum |
 | **TC-45** | BR-54 | RBAC | Positif | Anggota proyek dari divisi lain dapat melihat, tetapi tidak mengubah | Manager divisi A menjadi anggota assignment divisi B | 1) Buka daftar sebagai Manager A<br>2) Coba ubah metadata assignment divisi B tersebut | Langkah 1: assignment divisi B tampil; langkah 2: 403 | Belum |
+| **TC-46** | NFR-34 | Autentikasi | Negatif | Login tanpa jawaban captcha yang benar ditolak | Halaman login terbuka | 1) Isi e-mail dan kata sandi benar<br>2) Isi jawaban captcha salah<br>3) Kirim | Respons 400 `CAPTCHA_INVALID`; tidak ada cookie sesi yang diterbitkan | Lulus (16 Des 2026) |
+| **TC-47** | NFR-34 | Autentikasi | Negatif | Captcha sekali pakai tidak dapat dipakai ulang | Satu tantangan captcha yang sudah dijawab benar | 1) Login dengan captcha yang sama untuk kedua kalinya | Respons 400 `CAPTCHA_INVALID`; tantangan ditandai `used_at` | Lulus (16 Des 2026) |
+| **TC-48** | NFR-08 | Sesi | Positif | Sesi idle diperpanjang tanpa melewati batas absolut | Pengguna sudah login | 1) Panggil `POST /api/auth/refresh`<br>2) Periksa `expires_in` dan cookie baru | Respons 200; cookie baru berumur ≤ 8 jam dan tidak melewati `sessions.expires_at` (24 jam sejak login) | Lulus (16 Des 2026) |
+| **TC-49** | NFR-08 | Sesi | Positif | Logout mencabut sesi; token lama langsung ditolak | Pengguna sudah login, token tersimpan | 1) `POST /api/auth/logout`<br>2) Pakai token lama ke `GET /api/auth/me` | Langkah 1: 200 dan `sessions.revoked_at` terisi; langkah 2: 401 `UNAUTHENTICATED` | Lulus (16 Des 2026) |
 
 ---
 ## 6. Kriteria Lulus
@@ -121,6 +125,6 @@ UAT berbeda dari test case di atas: UAT menguji **kegunaan** untuk peran tertent
 | Item | Status |
 |---|---|
 | Test plan | Selesai |
-| Test case (45) | Selesai disusun |
+| Test case (49) | Selesai disusun |
 | Eksekusi | Belum — mulai Sprint 1 |
 | UAT | Belum — Gate 5 |

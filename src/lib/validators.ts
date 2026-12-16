@@ -34,6 +34,11 @@ const urlOptional = z
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Format e-mail tidak sah").max(150),
   password: z.string().min(8, "Kata sandi minimal 8 karakter").max(200),
+  captcha_id: z.string().min(8, "Tantangan captcha tidak sah").max(64),
+  captcha_answer: z
+    .string()
+    .trim()
+    .regex(/^\d{1,3}$/, "Jawaban captcha berupa angka"),
 });
 
 // ------------------------------------------------------------------ master
