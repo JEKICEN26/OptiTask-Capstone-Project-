@@ -45,3 +45,4 @@ next-env.d.ts
 # artefak sementara pembangun desain
 docs/design/.build/
 *.tmp
+docs/design/.build-softui/
