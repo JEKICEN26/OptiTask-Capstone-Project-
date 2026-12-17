@@ -98,6 +98,13 @@ Kolom **Status** diisi saat eksekusi: `Belum` → `Lulus` / `Gagal` / `Diblokir`
 | **TC-47** | NFR-34 | Autentikasi | Negatif | Captcha sekali pakai tidak dapat dipakai ulang | Satu tantangan captcha yang sudah dijawab benar | 1) Login dengan captcha yang sama untuk kedua kalinya | Respons 400 `CAPTCHA_INVALID`; tantangan ditandai `used_at` | Lulus (16 Des 2026) |
 | **TC-48** | NFR-08 | Sesi | Positif | Sesi idle diperpanjang tanpa melewati batas absolut | Pengguna sudah login | 1) Panggil `POST /api/auth/refresh`<br>2) Periksa `expires_in` dan cookie baru | Respons 200; cookie baru berumur ≤ 8 jam dan tidak melewati `sessions.expires_at` (24 jam sejak login) | Lulus (16 Des 2026) |
 | **TC-49** | NFR-08 | Sesi | Positif | Logout mencabut sesi; token lama langsung ditolak | Pengguna sudah login, token tersimpan | 1) `POST /api/auth/logout`<br>2) Pakai token lama ke `GET /api/auth/me` | Langkah 1: 200 dan `sessions.revoked_at` terisi; langkah 2: 401 `UNAUTHENTICATED` | Lulus (16 Des 2026) |
+| **TC-50** | BR-15, BR-54 | Aktivitas | Positif | Drawer detail aktivitas menampilkan data dan riwayat | Aktivitas dengan ≥ 2 perubahan status | 1) Buka penugasan, klik satu baris linimasa<br>2) Periksa isi drawer<br>3) Tutup dengan `Esc` | Drawer memuat `ACT-xxxxx`, PIC, catatan, tanggal, riwayat `from → to` dengan pelaku dan waktu; URL memuat `?activity=`; fokus kembali ke baris asal | Belum |
+| **TC-51** | BR-54 | Daftar | Positif | Tab cepat menyaring daftar sesuai peran | Login sebagai Manager dan sebagai PIC | 1) Klik `Tugas Saya`<br>2) Klik `Terlambat`<br>3) Klik `Perlu Verifikasi` | `Tugas Saya` hanya penugasan milik/anggota; `Terlambat` hanya lewat tenggat dan belum `DON`/`CAN`; `Perlu Verifikasi` hanya `VRF`; URL memuat `?tab=` | Belum |
+| **TC-52** | BR-57 | Ekspor | Positif | Ekspor CSV mengikuti filter dan cakupan baca | Login Manager dengan filter divisi aktif | 1) Terapkan filter<br>2) Klik `Ekspor CSV`<br>3) Buka berkas di Excel | Berkas UTF-8 (dengan BOM) berisi kolom yang disepakati dan hanya baris dalam cakupan; jumlah baris = jumlah di tabel | Belum |
+| **TC-53** | FR-36 | Dashboard | Positif | Chart 3 dan Chart 5 cocok dengan hitungan manual | Data seed; login Admin | 1) Buka dashboard<br>2) Hitung manual status per divisi dan sebaran jenis<br>3) Bandingkan dengan grafik | Angka grafik sama dengan hitungan manual; PIC tidak melihat grafik lintas divisi (`403`) | Belum |
+| **TC-54** | FR-37 | Dashboard | Positif | Filter periode membatasi KPI dan grafik | Data dengan tanggal tersebar di beberapa bulan | 1) Pilih `Bulan ini`<br>2) Pilih `Minggu ini`<br>3) Pilih `Semua` | Angka berubah sesuai periode (WIB); `Semua` sama dengan angka tanpa filter; pilihan tersimpan di `?period=` | Belum |
+| **TC-55** | BR-56 | Notifikasi | Positif | Lonceng "Perlu tindakan" sesuai peran | Ada penugasan `VRF` dan aktivitas terlambat | 1) Login Manager<br>2) Login PIC<br>3) Kosongkan kondisi (semua selesai) | Manager melihat jumlah `VRF` + aktivitas terlambat miliknya; PIC hanya aktivitas miliknya; angka 0 tidak menampilkan badge | Belum |
+| **TC-56** | FR-39 | Panduan | Positif | Halaman panduan dapat dibuka semua peran | Login sebagai Admin, Manager, PIC | 1) Buka `/panduan` dari navigasi | Halaman memuat alur 9 status, siapa yang boleh memindahkan, dan FAQ; isi sama untuk semua peran | Belum |
 
 ---
 ## 6. Kriteria Lulus
@@ -125,6 +132,6 @@ UAT berbeda dari test case di atas: UAT menguji **kegunaan** untuk peran tertent
 | Item | Status |
 |---|---|
 | Test plan | Selesai |
-| Test case (49) | Selesai disusun |
+| Test case (56) | Selesai disusun |
 | Eksekusi | Belum — mulai Sprint 1 |
 | UAT | Belum — Gate 5 |

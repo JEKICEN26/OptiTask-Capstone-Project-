@@ -22,7 +22,8 @@ Rujukan istilah: [`glossary.md`](glossary.md) · Keputusan fitur: [`feature-matr
 | M5 — Status & Pengesahan | FR-21 … FR-25 | 5 |
 | M6 — Linimasa & Dokumen | FR-26 … FR-28 | 3 |
 | M7 — Dashboard & Laporan | FR-29 … FR-32 | 4 |
-| **Total** | | **32** |
+| M8 — Pengalaman Pengguna (v1.1) | FR-33 … FR-39 | 7 |
+| **Total** | | **39** |
 
 ---
 
@@ -268,6 +269,69 @@ Rujukan istilah: [`glossary.md`](glossary.md) · Keputusan fitur: [`feature-matr
 
 ---
 
+## M8 — Pengalaman Pengguna (v1.1, 17 Desember 2026)
+
+Ditambahkan setelah evaluasi "fitur terasa minim". Seluruh FR di modul ini **tidak mengubah skema basis data**.
+
+### FR-33 — Detail aktivitas
+- **Aktor:** semua · **Prioritas:** S · **Sprint:** 4 · **BR:** BR-15, BR-54
+- **Deskripsi:** Mengklik baris aktivitas pada linimasa membuka drawer berisi kode `ACT-xxxxx`, urutan langkah, status, PIC, divisi, catatan (`notes`), tanggal dibuat/diubah, dan riwayat status aktivitas tersebut.
+- **Kriteria penerimaan:**
+  - Drawer dapat ditutup dengan tombol tutup atau `Esc`; fokus kembali ke baris asal.
+  - Alamat memuat `?activity=<id>` sehingga dapat dimuat ulang dan dibagikan.
+  - Riwayat menampilkan `from → to`, pelaku (`USER`/`SYSTEM`), waktu (WIB), dan catatan.
+  - Hanya aktivitas dalam cakupan baca pengguna (BR-54) yang dapat dibuka; di luar itu `403`/`404`.
+
+### FR-34 — Tab cepat daftar penugasan
+- **Aktor:** semua · **Prioritas:** S · **Sprint:** 4 · **BR:** BR-54
+- **Deskripsi:** Empat tab di atas tabel: `Semua`, `Tugas Saya`, `Terlambat`, `Perlu Verifikasi`.
+- **Kriteria penerimaan:**
+  - `Tugas Saya` = penugasan di mana pengguna adalah PIC utama, anggota, atau PIC salah satu aktivitasnya.
+  - `Terlambat` = belum `DON`/`CAN` dan `deadline` sebelum hari ini (WIB).
+  - Pilihan tab tersimpan di query string (`?tab=mine|overdue|verify`) dan dapat digabung dengan filter lain.
+  - Angka pada tab mengikuti cakupan peran pengguna.
+
+### FR-35 — Ekspor CSV daftar penugasan
+- **Aktor:** A, M · **Prioritas:** C · **Sprint:** 4 · **BR:** BR-57
+- **Deskripsi:** Tombol `Ekspor CSV` mengunduh daftar penugasan sesuai filter dan cakupan baca yang sedang aktif.
+- **Kriteria penerimaan:**
+  - Kolom: kode, judul, divisi, jenis, PIC utama, status, tenggat, terlambat (ya/tidak).
+  - Berkas UTF-8 dengan BOM; nama berkas memuat tanggal unduh.
+  - Tidak memuat baris di luar cakupan baca (BR-54).
+
+### FR-36 — Grafik status per divisi dan sebaran jenis
+- **Aktor:** A, M · **Prioritas:** S · **Sprint:** 4 · **BR:** BR-54
+- **Deskripsi:** Dua grafik tambahan pada dashboard: *Ringkasan Beban & Status per Divisi* (Chart 3 `kpi.md`) dan *Sebaran Jenis Penugasan* (Chart 5 `kpi.md`).
+- **Kriteria penerimaan:**
+  - Angka cocok dengan hitungan manual dari data yang sama.
+  - Mengikuti filter divisi dan periode yang aktif.
+  - PIC tidak melihat rincian lintas divisi.
+
+### FR-37 — Filter periode dashboard
+- **Aktor:** A, M · **Prioritas:** C · **Sprint:** 4 · **BR:** —
+- **Deskripsi:** Pilihan periode `Semua`, `Bulan ini`, `Minggu ini` pada dashboard yang membatasi kartu KPI dan grafik.
+- **Kriteria penerimaan:**
+  - Periode dihitung dalam zona `Asia/Jakarta`.
+  - Pilihan tersimpan di query string (`?period=week|month|all`).
+  - Angka tanpa filter sama dengan angka sebelum fitur ini ada.
+
+### FR-38 — Lonceng "Perlu tindakan"
+- **Aktor:** semua · **Prioritas:** C · **Sprint:** 4 · **BR:** BR-56
+- **Deskripsi:** Ikon lonceng di navigasi menampilkan jumlah item yang memerlukan tindakan pengguna sesuai perannya.
+- **Kriteria penerimaan:**
+  - Isi mengikuti definisi BR-56; dihitung saat permintaan tanpa tabel notifikasi.
+  - Angka 0 tidak ditampilkan sebagai badge.
+  - Klik membuka daftar terfilter yang setara.
+
+### FR-39 — Halaman Panduan
+- **Aktor:** semua · **Prioritas:** C · **Sprint:** 4 · **BR:** —
+- **Deskripsi:** Halaman `/panduan` berisi ringkasan alur 9 status, arti tiap status, siapa yang boleh memindahkan, dan FAQ singkat.
+- **Kriteria penerimaan:**
+  - Dapat dibuka semua peran setelah login.
+  - Isi konsisten dengan `business-rules.md` (tabel C.2) dan `glossary.md`.
+
+---
+
 ## Matriks Keterlacakan FR → BR
 
 | FR | Aturan bisnis terkait |
@@ -298,6 +362,13 @@ Rujukan istilah: [`glossary.md`](glossary.md) · Keputusan fitur: [`feature-matr
 | FR-30 | — |
 | FR-31 | BR-42 |
 | FR-32 | — |
+| FR-33 | BR-15, BR-54 |
+| FR-34 | BR-54 |
+| FR-35 | BR-57 |
+| FR-36 | BR-54 |
+| FR-37 | — |
+| FR-38 | BR-56 |
+| FR-39 | — |
 
 ## Di Luar Cakupan v1
 
@@ -308,7 +379,7 @@ Dinyatakan eksplisit agar tidak dihitung sebagai kekurangan:
 3. Komentar dan diskusi per penugasan
 4. Notifikasi email dan pengingat tenggat
 5. Papan Kanban dan Gantt
-6. Ekspor Excel/PDF
+6. Ekspor Excel/PDF (v1.1 menyediakan ekspor CSV daftar penugasan — FR-35)
 7. SSO / 2FA
 8. Aplikasi mobile
 9. Penyunting laporan mandiri (report builder)
@@ -317,7 +388,7 @@ Dinyatakan eksplisit agar tidak dihitung sebagai kekurangan:
 
 | Item | Status |
 |---|---|
-| FR ditulis | Selesai (32 FR) |
+| FR ditulis | Selesai (39 FR; FR-33…FR-39 untuk v1.1) |
 | Keterlacakan ke BR | Selesai |
 | Keterlacakan ke test case | Sebagian — FR tanpa TC ditandai `—` |
 | Persetujuan pembimbing | **Belum** |

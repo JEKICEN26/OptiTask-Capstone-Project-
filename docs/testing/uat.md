@@ -11,7 +11,7 @@ Rujukan: [`test-plan.md`](test-plan.md) · [`../business-rules.md`](../business-
 
 | ID | Skenario | Langkah Uji | Hasil Diharapkan | Status |
 |---|---|---|---|---|
-| **UAT-A1** | Login & Dashboard Global | Masuk sebagai `ayu@example.com` → buka `/` | Tampil 5 kartu KPI & 4 chart mencakup seluruh divisi; klik kartu *Terlambat* membuka `/assignments?overdue=true` | ☐ |
+| **UAT-A1** | Login & Dashboard Global | Masuk sebagai `ayu@example.com` → buka `/` | Tampil 5 kartu KPI & chart (4 pada Sprint 3, +2 pada v1.1) mencakup seluruh divisi; klik kartu *Terlambat* membuka `/assignments?overdue=true` | ☐ |
 | **UAT-A2** | Kelola Master Data & Pengguna | Buka `/master` → tambah divisi baru → tambah pengguna baru → nonaktifkan 1 pengguna | Divisi & pengguna tersimpan; pengguna nonaktif tidak bisa login | ☐ |
 | **UAT-A3** | Buat Penugasan Lintas Divisi | Buka `/assignments` → klik `Penugasan baru` → pilih divisi `IT Infrastructure` dan PIC dari divisi lain → simpan | Kode `ASG-xxxxx` terbentuk otomatis; status awal `NST` | ☐ |
 | **UAT-A4** | Tambah Aktivitas & Auto-Sync `VRF` | Pilih penugasan → tambah 2 aktivitas (`ACT-xxxxx`, urut 1 & 2) → selesaikan langkah 1 lalu 2 ke `DON` | Status penugasan otomatis berubah menjadi `VRF` dengan pelaku `SYSTEM` di tab *Riwayat* | ☐ |

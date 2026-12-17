@@ -256,6 +256,8 @@ agar dapat ditelusuri.
 | **BR-53** | Anggota assignment mendapat **akses baca** dan boleh mengubah status **activity** yang ditugaskan kepadanya, tetapi tidak boleh mengubah metadata assignment atau status assignment. Activity tetap punya **satu** PIC, dan PIC activity wajib berasal dari PIC utama atau anggota penugasan terkait. | N1 #18, kesederhanaan v1 | TC-40 |
 | **BR-54** | Cakupan baca = keanggotaan proyek, bukan divisi. Manager dapat melihat assignment divisi lain bila ia terdaftar sebagai anggota, tetapi tetap tidak dapat mengubahnya. | N1 #20, N1/N2 Q5 | TC-45 |
 | **BR-55** | Dokumen penyelesaian disimpan sebagai **tautan** (`document_url`, maks 500 karakter), bukan unggahan berkas. Unggahan berkas masuk roadmap v2. | N1 (dokumen diunggah ke proyek) | — |
+| **BR-56** | **"Perlu tindakan"** (lonceng navigasi) dihitung saat permintaan, tanpa tabel notifikasi: (a) untuk Manager/Admin — penugasan berstatus `VRF` dalam cakupan baca yang menunggu pengesahan; (b) untuk semua peran — aktivitas aktif miliknya yang berstatus `WTG` atau berada pada penugasan yang sudah lewat tenggat dan belum `DON`/`CAN`. Angka 0 tidak ditampilkan sebagai badge. | Keputusan desain v1.1 (17 Des 2026) | TC-55 |
+| **BR-57** | Ekspor CSV mengikuti **cakupan baca** (BR-54) dan filter yang sedang aktif; berkas tidak boleh memuat baris di luar cakupan pengguna yang meminta. Berkas memakai UTF-8 dengan BOM agar terbaca Excel. | Keputusan desain v1.1 (17 Des 2026) | TC-52 |
 
 **Catatan urutan status:** N1 mempertanyakan pembedaan `INT` dan `PLN`; N2 menerima
 keduanya. **Urutan tetap** `NST → INT → PLN`; yang dipertajam adalah definisinya

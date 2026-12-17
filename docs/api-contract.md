@@ -86,9 +86,10 @@ Autentikasi memakai **`bcryptjs`** (verifikasi kata sandi) dan **`jose`** (JWT H
 | POST | `/api/assignment-types` | A | FR-07 |
 | PATCH | `/api/assignment-types/:id` | A | FR-07 |
 | GET | `/api/statuses` | semua | FR-08 |
-| GET | `/api/assignments` | semua | FR-09, FR-10 |
+| GET | `/api/assignments` | semua | FR-09, FR-10, FR-34 |
 | POST | `/api/assignments` | A, M | FR-11 |
 | GET | `/api/assignments/:id` | semua | FR-15 |
+| GET | `/api/assignments/export` | A, M | FR-35 |
 | PATCH | `/api/assignments/:id` | A, M | FR-12 |
 | POST | `/api/assignments/:id/status` | A, M | FR-21, FR-22 |
 | POST | `/api/assignments/:id/verify` | A, M | FR-23 |
@@ -100,13 +101,30 @@ Autentikasi memakai **`bcryptjs`** (verifikasi kata sandi) dan **`jose`** (JWT H
 | DELETE | `/api/assignments/:id/members/:userId` | A, M | FR-13 |
 | GET | `/api/assignments/:id/activities` | semua | FR-26 |
 | POST | `/api/assignments/:id/activities` | A, M | FR-16 |
+| GET | `/api/activities/:id` | semua | FR-33 |
 | PATCH | `/api/activities/:id` | A, M, P | FR-17 |
 | POST | `/api/activities/:id/status` | A, M, P | FR-18, FR-19 |
 | POST | `/api/activities/:id/deactivate` | A, M | FR-20 |
-| GET | `/api/dashboard/kpis` | semua | FR-29 |
-| GET | `/api/dashboard/trend` | A, M | FR-31 |
+| GET | `/api/dashboard/kpis` | semua | FR-29, FR-37 |
+| GET | `/api/dashboard/trend` | A, M | FR-31, FR-37 |
+| GET | `/api/dashboard/division-status` | A, M | FR-36 |
+| GET | `/api/dashboard/type-mix` | A, M | FR-36 |
+| GET | `/api/notifications/summary` | semua | FR-38 |
 
 ## 3. Detail Endpoint Kunci
+
+### 2.1 Ketentuan v1.1 (17 Desember 2026)
+
+Endpoint baru dan parameter berikut **tidak mengubah skema basis data**:
+
+| Endpoint / parameter | Perilaku |
+|---|---|
+| `GET /api/assignments?tab=mine\|overdue\|verify` | Tab cepat (FR-34). `mine` = PIC utama, anggota, atau PIC aktivitas; `overdue` = belum `DON`/`CAN` dan `deadline` < hari ini (WIB); `verify` = status `VRF`. Dapat digabung dengan filter yang sudah ada. |
+| `GET /api/assignments/export` | CSV UTF-8 + BOM sesuai filter aktif dan cakupan baca (BR-57). Kolom: kode, judul, divisi, jenis, PIC utama, status, tenggat, terlambat. `Content-Type: text/csv; charset=utf-8`. |
+| `GET /api/activities/:id` | Detail aktivitas untuk drawer (FR-33): data aktivitas + `history` (baris `status_history` dengan `entity_type = ACTIVITY`). `403`/`404` bila di luar cakupan baca (BR-54). |
+| `GET /api/dashboard/kpis?period=week\|month\|all`, `GET /api/dashboard/trend?period=…` | Filter periode (FR-37), dihitung dalam `Asia/Jakarta`. Tanpa `period` sama dengan `all`. |
+| `GET /api/dashboard/division-status`, `GET /api/dashboard/type-mix` | Data Chart 3 dan Chart 5 (FR-36); menerima `division_id` dan `period`. Peran `PIC` ditolak `403`. |
+| `GET /api/notifications/summary` | Angka lonceng "Perlu tindakan" (FR-38, BR-56): `{ assignment_vrf: n, my_overdue_activities: n, total: n }`. Dihitung saat permintaan. |
 
 ### 3.1 `POST /api/assignments` — buat penugasan
 

@@ -10,6 +10,7 @@ Dokumen pengunci urutan build per sprint (Gate 5 #52) dan aturan kerja (*vibe co
 | **Sprint 1** | Master & Assignment | CRUD `divisions` & `assignment_types`, daftar & buat Assignment (`ASG-xxxxx` dalam transaksi), filter multi-kriteria | **Selesai** |
 | **Sprint 2** | Activity & Workflow | CRUD Activity (`MAX+1` sequence), state machine 9 status, `PREDECESSOR_INCOMPLETE`, auto-sync induk (`VRF`, `SYSTEM`), `/verify`, `/reopen`, soft delete berantai, `AssignmentMember`, UI Linimasa | **Selesai** |
 | **Sprint 3** | Auth, Dashboard & QA | JWT HS256 (`jose`) + `bcryptjs` + `/login`, User CRUD (`/master`), Dashboard KPI & 4 chart (`docs/kpi.md`), **QA (`test-plan.md`, `uat.md`), User Manual & HaKI** | **Coding Selesai; QA/HaKI Berjalan** |
+| **Sprint 4** | UX v1.1 (tanpa ubah DB) | Drawer detail aktivitas (FR-33), tab cepat (FR-34), ekspor CSV (FR-35), Chart 3 & 5 (FR-36), filter periode (FR-37), lonceng perlu tindakan (FR-38), halaman panduan (FR-39) | **Dokumen selesai; kode belum** |
 
 ## 2. Aturan Kerja (*Vibe Coding Rules*)
 

@@ -178,6 +178,18 @@ Maksimal 5 visualisasi tetap di halaman Dashboard (sesuai `feature-matrix.md` & 
 
 ---
 
+## 4.1 Filter Periode Dashboard (`FR-37`, v1.1)
+
+Filter periode membatasi **kartu KPI dan seluruh chart** pada dashboard. Semua batas tanggal dihitung di zona `Asia/Jakarta`.
+
+| Pilihan | Definisi |
+|---|---|
+| `Semua` (default) | Tanpa batas tanggal — sama dengan angka sebelum fitur ini ada |
+| `Bulan ini` | `created_at` pada bulan kalender berjalan (tanggal 1 00:00 → sekarang) |
+| `Minggu ini` | `created_at` pada minggu berjalan, mulai Senin 00:00 |
+
+Catatan: Chart 2 (Tren Penyelesaian Bulanan) tetap menampilkan 6 bulan terakhir; filter periode hanya mempersempit rentang yang ditampilkan bila `Bulan ini`/`Minggu ini` dipilih.
+
 ## 5. Spesifikasi Laporan Periodik (`FR-32`, Pengganti Recurrence `BR-37`)
 
 Menyajikan ringkasan untuk rentang tanggal `[from, to]` (preset UI: *Minggu Ini*, *Bulan Ini*, atau rentang kustom):
